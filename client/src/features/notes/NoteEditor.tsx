@@ -1,0 +1,84 @@
+/**
+ * NOTE EDITOR
+ * ===========
+ * Title + rich text, saved automatically as you type.
+ * "Make flashcards" turns lines written as  term :: definition  into cards.
+ */
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { api } from "@/lib/api";
+import { keys, refresh, useDecks } from "@/lib/queries";
+import type { Note } from "@shared/models";
+import { parseCardLines } from "@shared/spacedRepetition";
+import { format } from "date-fns";
+import { Layers, Pin, PinOff, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import RichTextEditor from "./RichTextEditor";
+import { useAutosave } from "./useAutosave";
+
+export default function NoteEditor({ note, onDeleted }: { note: Note; onDeleted: () => void }) {
+  const [title, setTitle] = useState(note.title);
+  const [content, setContent] = useState(note.content ?? "");
+  const { data: decks = [] } = useDecks();
+
+  const status = useAutosave({ title, content }, async draft => {
+    await api.patch(`/notes/${note.id}`, { title: draft.title.trim() || "Untitled", content: draft.content });
+    await refresh(keys.notes, keys.notebooks);
+  });
+
+  const togglePin = async () => {
+    await api.patch(`/notes/${note.id}`, { isPinned: note.isPinned !== 1 });
+    await refresh(keys.notes);
+  };
+
+  const remove = async () => {
+    if (!confirm(`Delete "${title}"?`)) return;
+    await api.del(`/notes/${note.id}`);
+    await refresh(keys.notes, keys.notebooks);
+    onDeleted();
+  };
+
+  const makeFlashcards = async () => {
+    const text = htmlToLines(content);
+    const cards = parseCardLines(text);
+    if (cards.length === 0) {
+      toast.info('Write lines like "term :: definition" in the note first.');
+      return;
+    }
+    const deck =
+      decks.find(d => d.title === title) ?? (await api.post<{ id: number }>("/flashcards/decks", { title: title || "Note cards" }));
+    await api.post(`/flashcards/decks/${deck.id}/cards`, { bulkText: text });
+    await refresh(keys.decks);
+    toast.success(`Added ${cards.length} flashcards to "${title}"`);
+  };
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex items-center gap-2 border-b px-4 py-2">
+        <Input value={title} onChange={e => setTitle(e.target.value)} className="border-0 bg-transparent text-xl font-semibold shadow-none focus-visible:ring-0" />
+        <span className="whitespace-nowrap text-xs text-muted-foreground">
+          {status === "saving" ? "Saving..." : status === "error" ? "Not saved!" : `Saved · ${format(new Date(note.updatedAt), "MMM d, h:mm a")}`}
+        </span>
+        <Button variant="ghost" size="icon" onClick={makeFlashcards} title="Make flashcards from 'term :: definition' lines">
+          <Layers className="h-4 w-4" />
+        </Button>
+        <Button variant="ghost" size="icon" onClick={togglePin} title={note.isPinned ? "Unpin" : "Pin to top"}>
+          {note.isPinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
+        </Button>
+        <Button variant="ghost" size="icon" onClick={remove} title="Delete note">
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      </div>
+      <div className="flex-1 overflow-y-auto">
+        <RichTextEditor content={content} onChange={setContent} placeholder="Start writing..." />
+      </div>
+    </div>
+  );
+}
+
+/** Rich text HTML -> plain lines (one per paragraph / list item). */
+function htmlToLines(html: string): string {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  return [...doc.body.querySelectorAll("p, li, h1, h2, h3")].map(el => el.textContent ?? "").join("\n");
+}

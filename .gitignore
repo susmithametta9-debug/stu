@@ -123,3 +123,6 @@ console_outputs/
 
 # MCP logs
 .manus-logs/
+
+# Local Student Hub data (never commit your own database)
+data/
