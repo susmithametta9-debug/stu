@@ -9,6 +9,19 @@ import { useEffect, useState } from "react";
 
 export type TimeOfDay = "dawn" | "day" | "dusk" | "night";
 
+/**
+ * Which painting to show. Usually the time of day, with two exceptions so
+ * the scene always belongs to the page around it:
+ *   night mode           always the night scene (Yozakura: blossoms under the moon)
+ *   day mode, at night   "moonlight": a pale moonlit sky, not a dark hole in a light page
+ */
+export type Scene = TimeOfDay | "moonlight";
+
+export function sceneFor(timeOfDay: TimeOfDay, theme: "light" | "dark"): Scene {
+  if (theme === "dark") return "night";
+  return timeOfDay === "night" ? "moonlight" : timeOfDay;
+}
+
 export function getTimeOfDay(date = new Date()): TimeOfDay {
   const hour = date.getHours();
   if (hour >= 5 && hour < 8) return "dawn";
@@ -46,7 +59,7 @@ export interface ScenePalette {
   scrim: string;
 }
 
-export const SCENE_PALETTES: Record<TimeOfDay, ScenePalette> = {
+export const SCENE_PALETTES: Record<Scene, ScenePalette> = {
   dawn: {
     sky: ["#D6D0E6", "#EED8DE", "#FBE7D3"],
     light: "#FFE9C2",
@@ -110,6 +123,22 @@ export const SCENE_PALETTES: Record<TimeOfDay, ScenePalette> = {
     ink: "#F4EEDF",
     inkSoft: "#C9C4D8",
     scrim: "#0B1026",
+  },
+  moonlight: {
+    sky: ["#B4BAD6", "#D5D3E6", "#EEE7E8"],
+    light: "#FFFCF0",
+    glow: "#F6F0DE",
+    farMountains: "#BCBFD6",
+    fuji: "#ABAFCB",
+    snow: "#F4F3F8",
+    mist: "#ECE8EF",
+    hills: "#9CA1BB",
+    nearHills: "#7C819E",
+    tree: "#3F3949",
+    blossoms: ["#FBE1E8", "#F3C6D3", "#E8A9BE"],
+    ink: "#262A3D",
+    inkSoft: "#525672",
+    scrim: "#E4E2EE",
   },
 };
 

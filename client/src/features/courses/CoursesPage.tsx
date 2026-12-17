@@ -4,6 +4,7 @@
  * Every class you're taking. Create one by hand or import from Canvas.
  * Each card shows what's inside the course; edit code, credits and color.
  */
+import { useDialogs } from "@/components/common/Dialogs";
 import EmptyState from "@/components/common/EmptyState";
 import PageHeader from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -54,40 +55,56 @@ export default function CoursesPage() {
 }
 
 function CourseCard({ course, onEdit }: { course: Course; onEdit: () => void }) {
+  const dialogs = useDialogs();
   const { data: assignments = [] } = useAssignments();
   const { data: quizzes = [] } = useQuizzes();
   const { data: files = [] } = useFiles();
   const count = <T extends { courseId: number | null }>(list: T[]) => list.filter(x => x.courseId === course.id).length;
 
   const remove = async () => {
-    if (!confirm(`Delete ${course.title}? Its assignments, quizzes, files and grades are deleted too.`)) return;
+    if (!(await dialogs.confirm({ title: `Delete ${course.title}?`, description: "Its assignments, quizzes, files and grades are deleted too.", danger: true }))) return;
     await api.del(`/courses/${course.id}`);
     await refresh(keys.courses, keys.assignments, keys.quizzes, keys.files, keys.grades, keys.gradeSummary);
   };
 
   return (
-    <Card className="overflow-hidden pt-0">
-      <div className="h-2" style={{ backgroundColor: courseColor(course) }} />
-      <CardHeader className="flex flex-row items-start justify-between gap-2">
+    <Card className="group relative overflow-hidden">
+      {/* the course's color, as a soft wash in the corner */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full opacity-[0.16] blur-2xl"
+        style={{ backgroundColor: courseColor(course) }}
+      />
+      <CardHeader className="relative flex flex-row items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-muted-foreground">{course.courseCode}</p>
-          <CardTitle className="text-lg">{course.title}</CardTitle>
+          <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: courseColor(course) }} />
+            {course.courseCode || "Course"}
+          </p>
+          <CardTitle className="mt-2 text-[1.3rem] leading-snug">{course.title}</CardTitle>
         </div>
-        <div className="flex">
-          <Button variant="ghost" size="icon" onClick={onEdit} aria-label="Edit course">
-            <Pencil className="h-4 w-4" />
+        <div className="flex opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100">
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={onEdit} aria-label="Edit course">
+            <Pencil className="h-[15px] w-[15px]" />
           </Button>
-          <Button variant="ghost" size="icon" onClick={remove} aria-label="Delete course">
-            <Trash2 className="h-4 w-4" />
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={remove} aria-label="Delete course">
+            <Trash2 className="h-[15px] w-[15px]" />
           </Button>
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="flex gap-4 text-sm text-muted-foreground">
-          <span>{count(assignments)} assignments</span>
-          <span>{count(quizzes)} quizzes</span>
-          <span>{count(files)} files</span>
-          <span>{course.credits ?? 3} credits</span>
+        <div className="relative grid grid-cols-4 gap-2 border-t border-border/50 pt-4">
+          {[
+            [count(assignments), "assignments"],
+            [count(quizzes), "quizzes"],
+            [count(files), "files"],
+            [course.credits ?? 3, "credits"],
+          ].map(([n, label]) => (
+            <div key={label as string}>
+              <p className="font-serif text-xl leading-none tabular-nums">{n}</p>
+              <p className="mt-1.5 text-[11px] text-muted-foreground">{label}</p>
+            </div>
+          ))}
         </div>
         {(course.description || course.outline) && (
           <Collapsible>

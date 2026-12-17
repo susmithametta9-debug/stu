@@ -1,3 +1,4 @@
+import { useDialogs } from "@/components/common/Dialogs";
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
@@ -17,11 +18,6 @@ import {
   List, 
   ListOrdered, 
   Quote, 
-  Undo, 
-  Redo,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
   Link as LinkIcon,
   Heading1,
   Heading2,
@@ -55,6 +51,7 @@ export default function RichTextEditor({
   placeholder = "Start writing...",
   editable = true 
 }: RichTextEditorProps) {
+  const dialogs = useDialogs();
   const [showTextColors, setShowTextColors] = useState(false);
   const [showHighlightColors, setShowHighlightColors] = useState(false);
 
@@ -119,23 +116,30 @@ export default function RichTextEditor({
   }) => (
     <Button
       type="button"
-      variant={isActive ? "default" : "ghost"}
+      variant="ghost"
       size="sm"
       onClick={onClick}
       title={title}
-      className="h-8 w-8 p-0"
+      aria-label={title}
+      aria-pressed={isActive}
+      className={`h-7 w-7 rounded-lg p-0 text-muted-foreground [&_svg]:!size-[15px] ${isActive ? "bg-foreground/10 text-foreground" : ""}`}
     >
       {children}
     </Button>
   );
 
-  const setLink = () => {
-    const previousUrl = editor.getAttributes('link').href;
-    const url = window.prompt('URL', previousUrl);
-
-    if (url === null) {
-      return;
-    }
+  const setLink = async () => {
+    const previousUrl: string | undefined = editor.getAttributes('link').href;
+    const answer = await dialogs.ask({
+      title: previousUrl ? "Edit link" : "Add a link",
+      description: previousUrl ? "Clear the box to remove the link." : undefined,
+      label: "Web address",
+      placeholder: "https://",
+      initialValue: previousUrl ?? "",
+      allowEmpty: Boolean(previousUrl),
+    });
+    if (!answer) return;
+    const url = answer.text && !/^[a-z][a-z0-9+.-]*:/i.test(answer.text) ? `https://${answer.text}` : answer.text;
 
     if (url === '') {
       editor.chain().focus().extendMarkRange('link').unsetLink().run();
@@ -146,11 +150,11 @@ export default function RichTextEditor({
   };
 
   return (
-    <div className="h-full flex flex-col border-0 bg-card">
+    <div className="h-full flex flex-col border-0 bg-transparent">
       {editable && (
-        <div className="border-b border-border/60 bg-muted/30 px-4 py-2 flex flex-wrap gap-1 shrink-0">
+        <div className="sticky top-0 z-10 mx-5 flex shrink-0 flex-wrap items-center gap-1.5 border-b border-border/50 py-2">
           {/* Text Formatting */}
-          <div className="flex gap-1 border-r pr-2">
+          <div className="flex gap-0.5 border-r border-border/50 pr-1.5">
             <MenuButton
               onClick={() => editor.chain().focus().toggleBold().run()}
               isActive={editor.isActive('bold')}
@@ -189,7 +193,7 @@ export default function RichTextEditor({
           </div>
 
           {/* Headings */}
-          <div className="flex gap-1 border-r pr-2">
+          <div className="flex gap-0.5 border-r border-border/50 pr-1.5">
             <MenuButton
               onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
               isActive={editor.isActive('heading', { level: 1 })}
@@ -214,7 +218,7 @@ export default function RichTextEditor({
           </div>
 
           {/* Lists */}
-          <div className="flex gap-1 border-r pr-2">
+          <div className="flex gap-0.5 border-r border-border/50 pr-1.5">
             <MenuButton
               onClick={() => editor.chain().focus().toggleBulletList().run()}
               isActive={editor.isActive('bulletList')}
@@ -239,7 +243,7 @@ export default function RichTextEditor({
           </div>
 
           {/* Colors */}
-          <div className="flex gap-1 border-r pr-2 relative">
+          <div className="relative flex gap-0.5 border-r border-border/50 pr-1.5">
             <div className="relative">
               <MenuButton
                 onClick={() => {
@@ -306,33 +310,10 @@ export default function RichTextEditor({
             </div>
           </div>
 
-          {/* Alignment */}
-          <div className="flex gap-1 border-r pr-2">
-            <MenuButton
-              onClick={() => editor.chain().focus().setTextAlign('left').run()}
-              isActive={editor.isActive({ textAlign: 'left' })}
-              title="Align Left"
-            >
-              <AlignLeft className="w-4 h-4" />
-            </MenuButton>
-            <MenuButton
-              onClick={() => editor.chain().focus().setTextAlign('center').run()}
-              isActive={editor.isActive({ textAlign: 'center' })}
-              title="Align Center"
-            >
-              <AlignCenter className="w-4 h-4" />
-            </MenuButton>
-            <MenuButton
-              onClick={() => editor.chain().focus().setTextAlign('right').run()}
-              isActive={editor.isActive({ textAlign: 'right' })}
-              title="Align Right"
-            >
-              <AlignRight className="w-4 h-4" />
-            </MenuButton>
-          </div>
 
-          {/* Link */}
-          <div className="flex gap-1 border-r pr-2">
+          {/* Link. (Undo, redo and alignment stay on the keyboard:
+              Ctrl+Z, Ctrl+Shift+Z, Ctrl+Shift+L / E / R.) */}
+          <div className="flex gap-0.5">
             <MenuButton
               onClick={setLink}
               isActive={editor.isActive('link')}
@@ -342,21 +323,6 @@ export default function RichTextEditor({
             </MenuButton>
           </div>
 
-          {/* Undo/Redo */}
-          <div className="flex gap-1">
-            <MenuButton
-              onClick={() => editor.chain().focus().undo().run()}
-              title="Undo"
-            >
-              <Undo className="w-4 h-4" />
-            </MenuButton>
-            <MenuButton
-              onClick={() => editor.chain().focus().redo().run()}
-              title="Redo"
-            >
-              <Redo className="w-4 h-4" />
-            </MenuButton>
-          </div>
         </div>
       )}
       <div className="flex-1 overflow-auto">

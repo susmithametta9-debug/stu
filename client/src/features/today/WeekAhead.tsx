@@ -34,7 +34,7 @@ export default function WeekAhead({ overdue, upcoming }: { overdue: DueItem[]; u
   const groups = groupByDay(overdue, upcoming);
 
   return (
-    <section className="rounded-[22px] bg-card p-6 ring-1 ring-border/70 sm:p-8">
+    <section className="surface p-6 sm:p-8">
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="font-serif text-xl font-medium tracking-wide">The week ahead</h2>
         <span className="text-xs text-muted-foreground">

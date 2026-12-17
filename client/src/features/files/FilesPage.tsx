@@ -5,6 +5,7 @@
  * database (so one backup has everything). Drop files anywhere on the card
  * to upload. Click a name to open it; files from Canvas imports show here too.
  */
+import { useDialogs } from "@/components/common/Dialogs";
 import CourseSelect from "@/components/common/CourseSelect";
 import CourseTag from "@/components/common/CourseTag";
 import EmptyState from "@/components/common/EmptyState";
@@ -21,6 +22,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 export default function FilesPage() {
+  const dialogs = useDialogs();
   const { data: files = [] } = useFiles();
   const [courseId, setCourseId] = useState<number | null>(null);
   const [query, setQuery] = useState("");
@@ -43,7 +45,7 @@ export default function FilesPage() {
   };
 
   const remove = async (id: number, name: string) => {
-    if (!confirm(`Delete ${name}?`)) return;
+    if (!(await dialogs.confirm({ title: `Delete ${name}?`, description: "The file is removed from Student Hub.", danger: true }))) return;
     await api.del(`/files/${id}`);
     await refresh(keys.files);
   };
@@ -62,7 +64,7 @@ export default function FilesPage() {
       <input ref={inputRef} type="file" multiple hidden onChange={e => upload(e.target.files)} />
       <div className="flex flex-wrap gap-3">
         <div className="w-72">
-          <CourseSelect value={courseId} onChange={setCourseId} allowNone placeholder="All courses" />
+          <CourseSelect value={courseId} onChange={setCourseId} allowNone noneLabel="All courses" />
         </div>
         <Input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search file names" className="max-w-xs" />
       </div>
@@ -82,11 +84,9 @@ export default function FilesPage() {
       >
         <CardContent className="divide-y p-0">
           {visible.length === 0 && (
-            <div className="p-6">
-              <EmptyState icon={FolderOpen} title="No files">
-                Drag files here, or use Upload. Files go to the course selected above.
-              </EmptyState>
-            </div>
+            <EmptyState icon={FolderOpen} title={query ? "No matching files" : "No files yet"} className="border-0 bg-transparent shadow-none backdrop-blur-none">
+              Drop PDFs, slides or images anywhere on this panel, or use Upload. They're kept on this computer.
+            </EmptyState>
           )}
           {visible.map(file => (
             <div key={file.id} className="flex items-center gap-3 px-4 py-2.5">

@@ -5,10 +5,10 @@
  * course. Add exams here (they feed the Today page countdown), and export
  * everything to Google / Apple / Outlook calendar as an .ics file.
  */
+import { useDialogs } from "@/components/common/Dialogs";
 import CourseSelect from "@/components/common/CourseSelect";
 import PageHeader from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,7 +48,7 @@ export default function CalendarPage() {
   const days = eachDayOfInterval({ start: startOfWeek(month), end: endOfWeek(endOfMonth(month)) });
 
   return (
-    <div className="space-y-4">
+    <div>
       <PageHeader
         title="Calendar"
         description="Every deadline and exam in one place."
@@ -56,7 +56,7 @@ export default function CalendarPage() {
           <>
             <Button variant="outline" asChild>
               <a href={api.url("/calendar/export.ics")} download>
-                <Download className="h-4 w-4" /> Export to calendar app
+                <Download className="h-4 w-4" /> Export (.ics)
               </a>
             </Button>
             <Button onClick={() => setAdding(true)}>
@@ -66,55 +66,64 @@ export default function CalendarPage() {
         }
       />
 
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" onClick={() => setMonth(m => addMonths(m, -1))} aria-label="Previous month">
-          <ChevronLeft className="h-4 w-4" />
-        </Button>
-        <h2 className="w-48 text-center text-xl font-semibold">{format(month, "MMMM yyyy")}</h2>
-        <Button variant="ghost" size="icon" onClick={() => setMonth(m => addMonths(m, 1))} aria-label="Next month">
-          <ChevronRight className="h-4 w-4" />
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => setMonth(startOfMonth(new Date()))}>
-          Today
-        </Button>
-      </div>
-
-      <Card className="py-0">
-        <CardContent className="p-0">
-          <div className="grid grid-cols-7 border-b text-center text-xs font-medium text-muted-foreground">
-            {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(d => (
-              <div key={d} className="py-2">
-                {d}
-              </div>
-            ))}
-          </div>
-          <div className="grid grid-cols-7">
-            {days.map(day => {
-              const dayItems = items.filter(item => isSameDay(new Date(item.dueDate!), day));
-              return (
-                <div
-                  key={day.toISOString()}
-                  className={cn("min-h-28 border-b border-r p-1.5", !isSameMonth(day, month) && "bg-muted/40 text-muted-foreground")}
+      <div className="surface overflow-hidden">
+        <div className="flex items-center gap-1 border-b border-border/50 px-5 py-4">
+          <h2 className="mr-3 font-serif text-[1.45rem] font-medium tracking-wide">
+            {format(month, "MMMM")} <span className="text-muted-foreground">{format(month, "yyyy")}</span>
+          </h2>
+          <div className="flex-1" />
+          <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setMonth(m => addMonths(m, -1))} aria-label="Previous month">
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <Button variant="outline" size="sm" className="rounded-full px-4" onClick={() => setMonth(startOfMonth(new Date()))}>
+            Today
+          </Button>
+          <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setMonth(m => addMonths(m, 1))} aria-label="Next month">
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+        <div className="grid grid-cols-7 border-b border-border/40">
+          {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(d => (
+            <div key={d} className="eyebrow py-2.5 text-center text-[9.5px]">
+              {d}
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-7">
+          {days.map((day, i) => {
+            const dayItems = items.filter(item => isSameDay(new Date(item.dueDate!), day));
+            const inMonth = isSameMonth(day, month);
+            const weekend = day.getDay() === 0 || day.getDay() === 6;
+            const lastRow = i >= days.length - 7;
+            return (
+              <div
+                key={day.toISOString()}
+                className={cn(
+                  "min-h-[112px] p-2 transition-colors duration-200 hover:bg-foreground/[0.02]",
+                  i % 7 !== 6 && "border-r border-border/40",
+                  !lastRow && "border-b border-border/40",
+                  weekend && "bg-foreground/[0.012]",
+                  !inMonth && "opacity-40"
+                )}
+              >
+                <span
+                  className={cn(
+                    "inline-flex h-7 w-7 items-center justify-center rounded-full text-[12.5px] tabular-nums",
+                    isToday(day) ? "bg-primary font-semibold text-primary-foreground" : "text-foreground/75"
+                  )}
                 >
-                  <span
-                    className={cn(
-                      "inline-flex h-6 w-6 items-center justify-center rounded-full text-xs",
-                      isToday(day) && "bg-primary font-semibold text-primary-foreground"
-                    )}
-                  >
-                    {format(day, "d")}
-                  </span>
-                  <div className="mt-1 space-y-1">
-                    {dayItems.map(item => (
-                      <CalendarChip key={`${item.kind}-${item.id}`} item={item} color={courseColor(courseById.get(item.courseId ?? -1))} />
-                    ))}
-                  </div>
+                  {format(day, "d")}
+                </span>
+                <div className="mt-1 space-y-1">
+                  {dayItems.map(item => (
+                    <CalendarChip key={`${item.kind}-${item.id}`} item={item} color={courseColor(courseById.get(item.courseId ?? -1))} />
+                  ))}
                 </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
+              </div>
+            );
+          })}
+        </div>
+      </div>
 
       <AddExamDialog open={adding} onClose={() => setAdding(false)} />
     </div>
@@ -122,21 +131,23 @@ export default function CalendarPage() {
 }
 
 function CalendarChip({ item, color }: { item: DueItem; color: string }) {
+  const dialogs = useDialogs();
   const removeExam = async () => {
-    if (!confirm(`Delete "${item.title}"?`)) return;
+    if (!(await dialogs.confirm({ title: `Delete “${item.title}”?`, danger: true }))) return;
     await api.del(`/calendar/events/${item.id}`);
     await refresh(keys.events);
   };
   return (
     <div
       className={cn(
-        "group flex items-center gap-1 truncate rounded px-1.5 py-0.5 text-[11px] leading-tight",
-        item.kind === "exam" ? "font-semibold text-white" : "bg-muted",
+        "group flex items-center gap-1.5 truncate rounded-md px-1.5 py-[3px] text-[11px] leading-tight",
+        item.kind === "exam" ? "font-medium text-white shadow-sm" : "text-foreground/85",
         item.done && "line-through opacity-60"
       )}
-      style={item.kind === "exam" ? { backgroundColor: color } : { borderLeft: `3px solid ${color}` }}
+      style={{ backgroundColor: item.kind === "exam" ? color : `${color}26` }}
       title={`${item.title} · ${format(new Date(item.dueDate!), "h:mm a")}`}
     >
+      {item.kind !== "exam" && <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />}
       <span className="flex-1 truncate">{item.title}</span>
       {item.kind === "exam" && (
         <button onClick={removeExam} className="hidden group-hover:block" aria-label="Delete exam">

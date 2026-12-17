@@ -4,6 +4,7 @@
  * Title + rich text, saved automatically as you type.
  * "Make flashcards" turns lines written as  term :: definition  into cards.
  */
+import { useDialogs } from "@/components/common/Dialogs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
@@ -18,8 +19,11 @@ import RichTextEditor from "./RichTextEditor";
 import { useAutosave } from "./useAutosave";
 
 export default function NoteEditor({ note, onDeleted }: { note: Note; onDeleted: () => void }) {
+  const dialogs = useDialogs();
   const [title, setTitle] = useState(note.title);
-  const [content, setContent] = useState(note.content ?? "");
+  const [content, setContentRaw] = useState(note.content ?? "");
+  // The editor writes an empty note as "<p></p>"; keep it "" so opening isn't an edit.
+  const setContent = (html: string) => setContentRaw(html === "<p></p>" ? "" : html);
   const { data: decks = [] } = useDecks();
 
   const status = useAutosave({ title, content }, async draft => {
@@ -33,7 +37,7 @@ export default function NoteEditor({ note, onDeleted }: { note: Note; onDeleted:
   };
 
   const remove = async () => {
-    if (!confirm(`Delete "${title}"?`)) return;
+    if (!(await dialogs.confirm({ title: `Delete “${title || "Untitled"}”?`, description: "This note will be gone for good.", danger: true }))) return;
     await api.del(`/notes/${note.id}`);
     await refresh(keys.notes, keys.notebooks);
     onDeleted();
@@ -55,18 +59,24 @@ export default function NoteEditor({ note, onDeleted }: { note: Note; onDeleted:
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2 border-b border-border/60 px-6 py-3">
-        <Input value={title} onChange={e => setTitle(e.target.value)} className="h-auto border-0 bg-transparent px-1 font-serif text-[1.6rem] font-medium tracking-wide shadow-none focus-visible:ring-0 md:text-[1.6rem]" />
-        <span className="whitespace-nowrap text-xs text-muted-foreground">
-          {status === "saving" ? "Saving..." : status === "error" ? "Not saved!" : `Saved · ${format(new Date(note.updatedAt), "MMM d, h:mm a")}`}
+      <div className="flex items-center gap-1 px-7 pb-1 pt-5">
+        <Input
+          value={title}
+          onChange={e => setTitle(e.target.value)}
+          placeholder="Untitled"
+          aria-label="Note title"
+          className="h-auto border-0 bg-transparent px-0 font-serif text-[1.75rem] font-medium tracking-wide shadow-none focus-visible:ring-0 md:text-[1.75rem] dark:bg-transparent"
+        />
+        <span className="mr-2 whitespace-nowrap text-[11.5px] text-muted-foreground/80">
+          {status === "saving" ? "Saving…" : status === "error" ? "Not saved!" : `Saved ${format(new Date(note.updatedAt), "MMM d, h:mm a")}`}
         </span>
-        <Button variant="ghost" size="icon" onClick={makeFlashcards} title="Make flashcards from 'term :: definition' lines">
+        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={makeFlashcards} title="Make flashcards from 'term :: definition' lines">
           <Layers className="h-4 w-4" />
         </Button>
-        <Button variant="ghost" size="icon" onClick={togglePin} title={note.isPinned ? "Unpin" : "Pin to top"}>
+        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={togglePin} title={note.isPinned ? "Unpin" : "Pin to top"} aria-label={note.isPinned ? "Unpin" : "Pin to top"}>
           {note.isPinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
         </Button>
-        <Button variant="ghost" size="icon" onClick={remove} title="Delete note">
+        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={remove} title="Delete note" aria-label="Delete note">
           <Trash2 className="h-4 w-4" />
         </Button>
       </div>

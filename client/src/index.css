@@ -96,7 +96,7 @@
   --secondary-foreground: 345 30% 30%;
   --muted: 38 25% 92%;
   --muted-foreground: 222 8% 46%;
-  --accent: 90 22% 91%; /* young leaf, for hover */
+  --accent: 36 22% 91%; /* warm paper, for hover and selection */
   --accent-foreground: 222 18% 20%;
   --destructive: 356 55% 52%; /* akane red */
   --destructive-foreground: 40 50% 98%;
@@ -133,6 +133,13 @@
   /* Shu: the vermilion of seals and torii gates. Used sparingly. */
   --shu: 6 58% 48%;
   --shu-foreground: 40 60% 97%;
+
+  /* Surfaces: every card, panel and dialog shares these. */
+  --surface-alpha: 0.82;
+  --shadow-soft: 0 1px 2px hsl(30 20% 30% / 0.04), 0 12px 32px -18px hsl(30 25% 25% / 0.18);
+  --shadow-lifted: 0 2px 6px hsl(30 20% 30% / 0.06), 0 30px 70px -28px hsl(30 30% 20% / 0.35);
+  --overlay: 36 20% 30% / 0.28;
+  --topbar: 38 38% 96%; /* also the Windows title bar buttons, see desktop/main.ts */
 }
 
 /* ---------------------------------------------------------------------------
@@ -152,7 +159,7 @@
   --secondary-foreground: 38 30% 89%;
   --muted: 226 20% 14.5%;
   --muted-foreground: 226 12% 63%;
-  --accent: 340 22% 17%; /* faint blossom tint, for hover */
+  --accent: 228 18% 18.5%; /* lifted indigo, for hover and selection */
   --accent-foreground: 38 30% 92%;
   --destructive: 356 60% 62%;
   --destructive-foreground: 226 30% 10%;
@@ -185,14 +192,29 @@
 
   --shu: 6 64% 60%;
   --shu-foreground: 230 40% 8%;
+
+  --surface-alpha: 0.72;
+  --shadow-soft: inset 0 1px 0 hsl(0 0% 100% / 0.035), 0 1px 2px hsl(232 50% 2% / 0.35), 0 18px 40px -24px hsl(232 60% 2% / 0.75);
+  --shadow-lifted: inset 0 1px 0 hsl(0 0% 100% / 0.05), 0 2px 6px hsl(232 50% 2% / 0.4), 0 36px 80px -30px hsl(232 60% 1% / 0.9);
+  --overlay: 232 45% 3% / 0.62;
+  --topbar: 230 34% 7.5%;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    scrollbar-width: thin;
-    scrollbar-color: hsl(var(--border)) transparent;
   }
+  /* Scrollbars: a thin pebble that only darkens when you reach for it. */
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--foreground) / 0.1);
+    border: 4px solid transparent;
+    background-clip: content-box;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: hsl(var(--foreground) / 0.22); }
+  ::-webkit-scrollbar-button { display: none; }
   html {
     color-scheme: light;
   }
@@ -238,6 +260,52 @@
     background: hsl(var(--petal) / 0.6);
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Shared building blocks
+ * ------------------------------------------------------------------------- */
+@layer components {
+  /* The one panel style: cards, lists, the notes desk, empty states. */
+  .surface {
+    background-color: hsl(var(--card) / var(--surface-alpha));
+    border: 1px solid hsl(var(--border) / 0.75);
+    border-radius: 22px;
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(16px) saturate(1.1);
+  }
+  /* Things that float above the page: dialogs, menus, the search palette. */
+  .surface-raised {
+    box-shadow: var(--shadow-lifted);
+  }
+  /* Small spaced capitals above a section ("NOTEBOOKS", "THIS WEEK"). */
+  .eyebrow {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground) / 0.85);
+  }
+  .no-scrollbar { scrollbar-width: none; }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+/* ---------------------------------------------------------------------------
+ * Desktop window frame. Kept outside @layer on purpose: these must beat the
+ * padding utilities on the top bar and sidebar.
+ * ------------------------------------------------------------------------- */
+/* The top bar doubles as the window's title bar, so it can be dragged to
+   move the window (buttons and fields inside still click). */
+.drag-region { -webkit-app-region: drag; }
+.drag-region :is(button, a, input, [role="button"]) { -webkit-app-region: no-drag; }
+/* Room for Windows' minimize / maximize / close buttons on the right... */
+html[data-platform="win32"] .titlebar-end {
+  padding-right: 150px;
+  /* solid, so it matches the button strip Windows paints (desktop/main.ts) */
+  background-color: hsl(var(--topbar));
+}
+/* ...and for the Mac's traffic lights above the logo. */
+html[data-platform="darwin"] .titlebar-start { padding-top: 28px; height: 84px; }
 
 /* ---------------------------------------------------------------------------
  * Scenery animations (components/layout/Scenery.tsx)

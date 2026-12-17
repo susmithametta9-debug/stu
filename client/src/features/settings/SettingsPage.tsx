@@ -7,6 +7,7 @@
  *   Appearance    light / dark
  *   Privacy       where the data lives (nothing is ever uploaded)
  */
+import { useDialogs } from "@/components/common/Dialogs";
 import { useTheme } from "@/app/ThemeContext";
 import PageHeader from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -96,6 +97,7 @@ function FocusCard({ profile }: { profile: Profile }) {
 }
 
 function BackupCard() {
+  const dialogs = useDialogs();
   const inputRef = useRef<HTMLInputElement>(null);
   const { data: info, refetch: refetchInfo } = useQuery({
     queryKey: ["backupInfo"],
@@ -104,7 +106,12 @@ function BackupCard() {
 
   const restore = async (file: File | undefined) => {
     if (!file) return;
-    if (!confirm("Replace ALL current data with this backup? (Your current data is kept as a safety copy.)")) return;
+    const ok = await dialogs.confirm({
+      title: "Restore from this backup?",
+      description: "Everything in Student Hub will be replaced by the backup. Your current data is kept as a safety copy first.",
+      confirmLabel: "Restore",
+    });
+    if (!ok) return;
     try {
       const result = await api.upload<{ message: string }>("/backup/restore", [file], "file");
       if (desktop) {

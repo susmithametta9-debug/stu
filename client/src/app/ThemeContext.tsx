@@ -7,6 +7,7 @@
  *
  *   const { theme, toggleTheme, petals, setPetals } = useTheme();
  */
+import { desktop } from "@/lib/desktop";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 type Theme = "light" | "dark";
@@ -43,6 +44,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
+    desktop?.setTheme?.(theme); // the desktop app's title bar follows along
     store("theme", theme);
   }, [theme]);
 

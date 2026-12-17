@@ -8,7 +8,6 @@ import CourseSelect from "@/components/common/CourseSelect";
 import CourseTag from "@/components/common/CourseTag";
 import EmptyState from "@/components/common/EmptyState";
 import PageHeader from "@/components/common/PageHeader";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -41,7 +40,10 @@ export default function TodosPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="To-dos" description={`${todos.filter(t => t.isCompleted !== 1).length} open`} />
+      <PageHeader
+        title="To-dos"
+        description={`Small things, written down so they stop living in your head. ${todos.filter(t => t.isCompleted !== 1).length} open.`}
+      />
       <NewTodoForm />
       <Tabs value={filter} onValueChange={v => setFilter(v as Filter)}>
         <TabsList>
@@ -51,10 +53,12 @@ export default function TodosPage() {
         </TabsList>
       </Tabs>
       {visible.length === 0 ? (
-        <EmptyState icon={CheckSquare} title={filter === "done" ? "Nothing finished yet" : "Nothing to do"} />
+        <EmptyState icon={CheckSquare} title={filter === "done" ? "Nothing finished yet" : "Nothing on your list"}>
+          {filter === "done" ? "Tick something off and it lands here." : "Type a task above and press Enter. Small steps count."}
+        </EmptyState>
       ) : (
         <Card>
-          <CardContent className="divide-y p-0">
+          <CardContent className="divide-y divide-border/50 px-3 py-0">
             {visible.map(todo => (
               <TodoRow key={todo.id} todo={todo} />
             ))}
@@ -73,34 +77,49 @@ function TodoRow({ todo }: { todo: Todo }) {
     await refresh(keys.todos);
   };
   return (
-    <div className="flex items-center gap-3 px-4 py-3">
+    <div className="group flex items-center gap-3.5 px-3 py-3.5">
       <Checkbox checked={done} onCheckedChange={v => update({ isCompleted: v === true })} />
       <div className="min-w-0 flex-1">
-        <p className={cn("text-sm font-medium", done && "text-muted-foreground line-through")}>{todo.title}</p>
-        <div className="flex items-center gap-2">
+        <p className={cn("text-[14.5px]", done && "text-muted-foreground line-through")}>{todo.title}</p>
+        <div className="mt-0.5 flex items-center gap-2">
           <CourseTag courseId={todo.courseId} />
           {todo.dueDate && (
-            <span className={cn("text-xs", overdue ? "font-semibold text-destructive" : "text-muted-foreground")}>
+            <span className={cn("text-xs", overdue ? "text-shu" : "text-muted-foreground")}>
               {formatDue(todo.dueDate)}
             </span>
           )}
         </div>
       </div>
-      <Badge variant={todo.priority === "high" ? "destructive" : todo.priority === "low" ? "outline" : "secondary"}>
-        {todo.priority}
-      </Badge>
+      <PriorityMark priority={todo.priority} />
       <Button
         variant="ghost"
         size="icon"
+        className="h-8 w-8 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
         aria-label="Delete to-do"
         onClick={async () => {
           await api.del(`/todos/${todo.id}`);
           await refresh(keys.todos);
         }}
       >
-        <Trash2 className="h-4 w-4" />
+        <Trash2 className="h-[15px] w-[15px]" />
       </Button>
     </div>
+  );
+}
+
+/** Priority as a quiet word with a dot: vermilion for high, faint for low. */
+function PriorityMark({ priority }: { priority: string | null }) {
+  const level = priority ?? "medium";
+  return (
+    <span
+      className={cn(
+        "flex items-center gap-1.5 text-[11px] capitalize",
+        level === "high" ? "text-shu" : level === "low" ? "text-muted-foreground/60" : "text-muted-foreground"
+      )}
+    >
+      <span className={cn("h-1.5 w-1.5 rounded-full", level === "high" ? "bg-shu" : level === "low" ? "bg-muted-foreground/30" : "bg-muted-foreground/60")} />
+      {level}
+    </span>
   );
 }
 
@@ -121,16 +140,21 @@ function NewTodoForm() {
   };
   return (
     <form
-      className="grid gap-2 md:grid-cols-[1fr_160px_120px_200px_auto]"
+      className="surface grid items-center gap-1.5 p-2 md:grid-cols-[1fr_150px_110px_190px_auto]"
       onSubmit={e => {
         e.preventDefault();
         add();
       }}
     >
-      <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="What needs doing?" />
-      <Input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} />
+      <Input
+        value={title}
+        onChange={e => setTitle(e.target.value)}
+        placeholder="What needs doing?"
+        className="h-10 border-0 bg-transparent text-[15px] shadow-none focus-visible:ring-0 dark:bg-transparent"
+      />
+      <Input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} aria-label="Due date" className="h-9 border-0 bg-muted/60 text-[13px] text-muted-foreground shadow-none dark:bg-muted/60" />
       <Select value={priority} onValueChange={setPriority}>
-        <SelectTrigger className="w-full">
+        <SelectTrigger className="h-9 w-full border-0 bg-muted/60 text-[13px] shadow-none dark:bg-muted/60" aria-label="Priority">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -139,8 +163,13 @@ function NewTodoForm() {
           <SelectItem value="low">Low</SelectItem>
         </SelectContent>
       </Select>
-      <CourseSelect value={courseId} onChange={setCourseId} allowNone />
-      <Button type="submit">Add</Button>
+      <CourseSelect
+        value={courseId}
+        onChange={setCourseId}
+        allowNone
+        className="h-9 border-0 bg-muted/60 text-[13px] shadow-none dark:bg-muted/60"
+      />
+      <Button type="submit" className="h-9 rounded-xl px-5" disabled={!title.trim()}>Add</Button>
     </form>
   );
 }

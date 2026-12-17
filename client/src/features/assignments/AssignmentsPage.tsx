@@ -5,6 +5,7 @@
  * Overdue, This week, Next week, Later, No date. Filter by course; tick
  * assignments off when submitted.
  */
+import { useDialogs } from "@/components/common/Dialogs";
 import CourseSelect from "@/components/common/CourseSelect";
 import CourseTag from "@/components/common/CourseTag";
 import EmptyState from "@/components/common/EmptyState";
@@ -87,7 +88,7 @@ export default function AssignmentsPage() {
       />
       <div className="flex flex-wrap items-center gap-4">
         <div className="w-72">
-          <CourseSelect value={courseId} onChange={setCourseId} allowNone placeholder="All courses" />
+          <CourseSelect value={courseId} onChange={setCourseId} allowNone noneLabel="All courses" />
         </div>
         <label className="flex items-center gap-2 text-sm">
           <Switch checked={showDone} onCheckedChange={setShowDone} /> Show finished
@@ -125,25 +126,26 @@ export default function AssignmentsPage() {
 }
 
 function AssignmentRow({ row }: { row: Row }) {
+  const dialogs = useDialogs();
   const toggle = async (done: boolean) => {
     await api.patch(`/assignments/${row.id}`, { isGraded: done });
     await refresh(keys.assignments);
   };
   const remove = async () => {
-    if (!confirm(`Delete "${row.title}"?`)) return;
+    if (!(await dialogs.confirm({ title: `Delete “${row.title}”?`, danger: true }))) return;
     await api.del(`/${row.kind}/${row.id}`);
     await refresh(keys.assignments, keys.quizzes);
   };
   return (
-    <div className="flex items-center gap-3 py-2.5">
+    <div className="group -mx-3 flex items-center gap-3.5 rounded-xl px-3 py-3 transition-colors duration-200 hover:bg-foreground/[0.025]">
       {row.kind === "assignments" ? (
         <Checkbox checked={row.done} onCheckedChange={v => toggle(v === true)} />
       ) : (
-        <span className="h-4 w-4" />
+        <span className="h-[18px] w-[18px]" />
       )}
       <div className="min-w-0 flex-1">
-        <p className={cn("truncate text-sm font-medium", row.done && "text-muted-foreground line-through")}>{row.title}</p>
-        <div className="flex items-center gap-2">
+        <p className={cn("truncate text-[14.5px]", row.done && "text-muted-foreground line-through")}>{row.title}</p>
+        <div className="mt-0.5 flex items-center gap-2">
           <CourseTag courseId={row.courseId} />
           {row.kind === "quizzes" && (
             <Badge variant="outline" className="h-4 px-1 text-[10px]">
@@ -154,11 +156,17 @@ function AssignmentRow({ row }: { row: Row }) {
         </div>
       </div>
       <div className="text-right">
-        <p className="text-xs">{formatDue(row.dueDate)}</p>
+        <p className="text-[12.5px] tabular-nums">{formatDue(row.dueDate)}</p>
         {row.dueDate && <p className="text-[11px] text-muted-foreground">{relativeDays(row.dueDate)}</p>}
       </div>
-      <Button variant="ghost" size="icon" onClick={remove} aria-label="Delete">
-        <Trash2 className="h-4 w-4" />
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={remove}
+        aria-label="Delete"
+        className="h-8 w-8 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+      >
+        <Trash2 className="h-[15px] w-[15px]" />
       </Button>
     </div>
   );

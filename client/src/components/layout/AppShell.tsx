@@ -11,7 +11,6 @@
  */
 import { useTheme } from "@/app/ThemeContext";
 import { ROUTES, type AppRoute } from "@/app/routes";
-import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { useProfile } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -37,7 +36,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         <TopBar onSearch={() => setSearchOpen(true)} />
         <MobileNav location={location} />
         {/* key={location} replays the fade-in each time you change page */}
-        <main key={location} className="page-enter mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-10">
+        <main key={location} className="page-enter mx-auto w-full max-w-[1120px] flex-1 px-4 pb-16 pt-9 sm:px-10">
           {children}
         </main>
       </div>
@@ -55,28 +54,30 @@ function Sidebar({ location }: { location: string }) {
   const sections = groupBySection(ROUTES);
 
   return (
-    <aside className="sticky top-0 z-10 hidden h-screen w-60 shrink-0 flex-col border-r border-sidebar-border/50 bg-sidebar/70 backdrop-blur-xl md:flex">
-      <div className="flex items-center gap-3 px-5 py-6">
-        <Enso className="h-9 w-9" />
-        <div className="leading-tight">
-          <p className="font-serif text-lg tracking-wide">Student Hub</p>
-          <p className="text-xs text-muted-foreground">{profile?.name ?? "Student"}</p>
+    <aside className="sticky top-0 z-20 hidden h-screen w-[232px] shrink-0 flex-col border-r border-sidebar-border/60 bg-sidebar/80 backdrop-blur-xl md:flex">
+      <Link href="/" className="drag-region titlebar-start flex h-14 shrink-0 items-center gap-3 px-5 pt-1">
+        <Enso className="h-[30px] w-[30px] shrink-0" />
+        <div className="min-w-0 leading-none">
+          <p className="font-serif text-[17px] font-medium tracking-[0.02em]">Student Hub</p>
+          {profile?.name && <p className="mt-1 truncate text-[11px] text-muted-foreground">{profile.name}</p>}
         </div>
-      </div>
-      <nav className="flex-1 space-y-6 overflow-y-auto px-3 pb-6 pt-1">
+      </Link>
+
+      <nav className="no-scrollbar flex-1 space-y-5 overflow-y-auto px-3 pb-4 pt-5">
         {sections.map(([section, routes]) => (
           <div key={section}>
-            <p className="px-2.5 pb-1.5 text-[10px] font-medium uppercase tracking-[0.24em] text-muted-foreground/70">
-              {section}
-            </p>
-            {routes.map(route => (
-              <NavLink key={route.path} route={route} active={isActive(route.path, location)} />
-            ))}
+            <p className="eyebrow px-3 pb-1.5 text-[9.5px]">{section}</p>
+            <div className="space-y-px">
+              {routes.map(route => (
+                <NavLink key={route.path} route={route} active={isActive(route.path, location)} />
+              ))}
+            </div>
           </div>
         ))}
       </nav>
-      <div className="flex items-center gap-3 px-5 pb-5">
-        <Hanko className="h-8 w-8 shrink-0 opacity-90" />
+
+      <div className="flex shrink-0 items-center gap-3 border-t border-sidebar-border/50 px-5 py-4">
+        <Hanko className="h-7 w-7 shrink-0 opacity-90" />
         <p className="text-[11px] leading-snug text-muted-foreground/80">
           Private and offline.
           <br />
@@ -92,23 +93,27 @@ function NavLink({ route, active }: { route: AppRoute; active: boolean }) {
   return (
     <Link
       href={route.path}
+      aria-current={active ? "page" : undefined}
       className={cn(
-        "group flex items-center gap-2.5 rounded-xl px-2.5 py-[7px] text-[13.5px] transition-all duration-300",
+        "group relative flex items-center gap-3 rounded-[10px] px-3 py-[7px] text-[13.5px] transition-colors duration-200",
         active
-          ? "bg-card font-medium text-foreground shadow-[0_1px_2px_hsl(var(--foreground)/0.05),0_4px_14px_-8px_hsl(var(--foreground)/0.18)] ring-1 ring-border/70"
-          : "text-sidebar-foreground/70 hover:bg-card/50 hover:text-sidebar-foreground"
+          ? "bg-foreground/[0.06] text-foreground dark:bg-foreground/[0.07]"
+          : "text-sidebar-foreground/65 hover:bg-foreground/[0.035] hover:text-sidebar-foreground"
       )}
     >
-      <Icon className={cn("h-4 w-4", active ? "text-primary" : "opacity-70")} strokeWidth={1.75} />
-      <span className="flex-1">{route.label}</span>
-      {active ? (
-        <span className="h-1.5 w-1.5 rounded-full bg-shu/80" />
-      ) : (
-        route.shortcut && (
-          <span className="text-[10px] text-muted-foreground/0 transition-colors group-hover:text-muted-foreground/70">
-            Alt {route.shortcut}
-          </span>
-        )
+      {/* a short vermilion brush mark beside the page you're on */}
+      <span
+        className={cn(
+          "absolute -left-3 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-shu transition-opacity duration-300",
+          active ? "opacity-80" : "opacity-0"
+        )}
+      />
+      <Icon className={cn("h-[17px] w-[17px] shrink-0", active ? "text-primary" : "opacity-75")} strokeWidth={1.6} />
+      <span className={cn("flex-1", active && "font-medium")}>{route.label}</span>
+      {route.shortcut && (
+        <span className="text-[10px] tabular-nums text-muted-foreground/0 transition-colors duration-300 group-hover:text-muted-foreground/60">
+          Alt {route.shortcut}
+        </span>
       )}
     </Link>
   );
@@ -121,19 +126,24 @@ function NavLink({ route, active }: { route: AppRoute; active: boolean }) {
 function TopBar({ onSearch }: { onSearch: () => void }) {
   const { theme, toggleTheme } = useTheme();
   return (
-    <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-border/50 bg-background/60 px-4 py-3 backdrop-blur-md sm:px-10">
+    <header className="drag-region titlebar-end sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border/50 bg-[hsl(var(--topbar)/0.88)] px-4 backdrop-blur-xl sm:px-8">
       <button
         onClick={onSearch}
-        className="flex w-full max-w-md items-center gap-2 rounded-full border border-border/70 bg-card/70 px-4 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-card"
+        className="group flex h-9 w-full max-w-[420px] items-center gap-2.5 rounded-full border border-border/70 bg-card/60 px-4 text-[13px] text-muted-foreground transition-colors duration-200 hover:border-border hover:bg-card"
       >
-        <Search className="h-4 w-4" />
-        <span className="flex-1 text-left">Search everything...</span>
-        <Kbd>Ctrl K</Kbd>
+        <Search className="h-[15px] w-[15px] opacity-70" />
+        <span className="flex-1 text-left">Search notes, assignments, cards...</span>
+        <Kbd className="bg-transparent text-[10.5px] text-muted-foreground/80">Ctrl K</Kbd>
       </button>
       <div className="flex-1" />
-      <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle dark mode">
-        {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-      </Button>
+      <button
+        onClick={toggleTheme}
+        aria-label={theme === "dark" ? "Switch to day mode" : "Switch to night mode"}
+        title={theme === "dark" ? "Day mode" : "Night mode"}
+        className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-foreground/[0.06] hover:text-foreground"
+      >
+        {theme === "dark" ? <Sun className="h-[17px] w-[17px]" strokeWidth={1.6} /> : <Moon className="h-[17px] w-[17px]" strokeWidth={1.6} />}
+      </button>
     </header>
   );
 }

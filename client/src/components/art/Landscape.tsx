@@ -19,7 +19,7 @@
  * very slow, and both stop when the computer asks for reduced motion.
  */
 import { useId, useMemo } from "react";
-import { SCENE_PALETTES, type ScenePalette, type TimeOfDay } from "./timeOfDay";
+import { SCENE_PALETTES, type Scene, type ScenePalette } from "./timeOfDay";
 
 const WIDTH = 1600;
 const HEIGHT = 500;
@@ -33,7 +33,7 @@ export default function Landscape({
   tall = false,
   className,
 }: {
-  timeOfDay: TimeOfDay;
+  timeOfDay: Scene;
   tall?: boolean;
   className?: string;
 }) {
@@ -133,7 +133,7 @@ function Celestial({
   glowId,
   tall,
 }: {
-  timeOfDay: TimeOfDay;
+  timeOfDay: Scene;
   palette: ScenePalette;
   glowId: string;
   tall: boolean;
@@ -144,15 +144,17 @@ function Celestial({
     day: { x: SUN_X, y: 226 + lift, r: 34 },
     dusk: { x: SUN_X, y: 282, r: 58 },
     night: { x: SUN_X, y: 222 + lift, r: 28 },
+    moonlight: { x: SUN_X, y: 214 + lift, r: 30 },
   }[timeOfDay];
+  const moon = timeOfDay === "night" || timeOfDay === "moonlight";
 
   return (
     <g>
       <circle cx={place.x} cy={place.y} r={place.r * 4.5} fill={`url(#${glowId})`} />
       <circle cx={place.x} cy={place.y} r={place.r} fill={palette.light} opacity={timeOfDay === "day" ? 0.9 : 1} />
-      {timeOfDay === "night" && (
+      {moon && (
         // Faint maria, so it reads as the moon and not a lamp.
-        <g fill="#D9D0B4" opacity="0.45">
+        <g fill="#D9D0B4" opacity={timeOfDay === "night" ? 0.45 : 0.3}>
           <circle cx={place.x - 10} cy={place.y - 8} r="8" />
           <circle cx={place.x + 9} cy={place.y + 6} r="6" />
           <circle cx={place.x - 4} cy={place.y + 13} r="4" />
@@ -251,7 +253,7 @@ function SakuraGroves({ palette }: { palette: ScenePalette }) {
 }
 
 /** A still lake: the sky reflected, a shimmering path of light, floating petals. */
-function Lake({ palette, lakeId, timeOfDay }: { palette: ScenePalette; lakeId: string; timeOfDay: TimeOfDay }) {
+function Lake({ palette, lakeId, timeOfDay }: { palette: ScenePalette; lakeId: string; timeOfDay: Scene }) {
   const shimmer = useMemo(() => {
     const random = seededRandom(5);
     return Array.from({ length: 14 }, (_, i) => ({

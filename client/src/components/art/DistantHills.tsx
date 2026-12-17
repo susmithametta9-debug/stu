@@ -8,7 +8,7 @@
 export default function DistantHills() {
   return (
     <svg
-      className="absolute inset-x-0 bottom-0 h-[15vh] w-full"
+      className="absolute inset-x-0 bottom-0 h-[13vh] w-full opacity-80 [mask-image:linear-gradient(to_bottom,black_40%,transparent)]"
       viewBox="0 0 1600 200"
       preserveAspectRatio="none"
       aria-hidden

@@ -25,8 +25,8 @@ student-hub/
 │       ├── components/
 │       │   ├── art/            THE ILLUSTRATIONS, all drawn in SVG code:
 │       │   │                   Landscape (painted scene for each time of day),
-│       │   │                   timeOfDay (its palettes), CherryBranch, FallingPetals,
-│       │   │                   NightSky, DistantHills, Enso (logo), Hanko (seal)
+│       │   │                   timeOfDay (its palettes + which scene to show),
+│       │   │                   FallingPetals, DistantHills, Enso (brush logo), Hanko (seal)
 │       │   ├── layout/         AppShell (sidebar, top bar), CommandPalette (Ctrl+K),
 │       │   │                   Scenery (the quiet background, built from art/)
 │       │   ├── common/         small shared pieces used by many pages
@@ -159,10 +159,16 @@ These rules hold everywhere, so once you know them you can predict any file.
 | The painted landscape and its time-of-day palettes | `components/art/Landscape.tsx`, `components/art/timeOfDay.ts` |
 | Background behind every page | `components/layout/Scenery.tsx` |
 | Page kanji marks (今日, 課題, ...) | `kanji` + `reading` on each route in `app/routes.tsx`, drawn by `components/common/PageHeader.tsx` |
+| Panels, cards, dialogs (one shared look) | `.surface` / `.surface-raised` in `index.css`; `components/ui/card.tsx`, `dialog.tsx` |
+| "Are you sure?" and "Name this..." boxes | `components/common/Dialogs.tsx` (`useDialogs()`); never the browser's `confirm()` / `prompt()` |
+| Empty pages, headline numbers | `components/common/EmptyState.tsx`, `components/common/StatStrip.tsx` |
+| Desktop title bar (Windows / Mac) | `desktop/main.ts` (`titleBarOptions`), `.drag-region` / `.titlebar-*` in `index.css` |
 
 Design rules the code follows:
 
-- **Decoration stays behind the work.** Scenery is `pointer-events-none` at the back; cards are opaque.
+- **Decoration stays behind the work.** Scenery is `pointer-events-none` at the back and never sits where content goes. The one detailed painting is the Today landscape (and zen mode).
+- **The scene follows the theme.** Night mode always paints the night; day mode follows the clock, with a pale moonlit sky late at night (`sceneFor` in `timeOfDay.ts`).
+- **One of everything.** One panel style, one empty state, one stat strip, one dialog. New pages reuse them.
 - **Motion is slow and optional.** Petals can be turned off in Settings, and everything stops for "reduce motion".
 - **Vermilion (`--shu`) is rare.** Seal, kanji marks, overdue items, exams within three days. Nothing else.
 - **Numbers and titles use the Mincho serif**; everything else uses Zen Kaku Gothic.

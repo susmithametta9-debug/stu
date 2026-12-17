@@ -6,6 +6,7 @@
  */
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { DialogsProvider } from "@/components/common/Dialogs";
 import ErrorBoundary from "@/components/common/ErrorBoundary";
 import AppShell from "@/components/layout/AppShell";
 import { queryClient } from "@/lib/queries";
@@ -20,7 +21,8 @@ export default function App() {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <TooltipProvider>
-            <Toaster richColors position="bottom-right" />
+            <DialogsProvider>
+            <Toaster position="bottom-right" />
             <AppShell>
               <Switch>
                 {ROUTES.map(route => (
@@ -31,6 +33,7 @@ export default function App() {
                 </Route>
               </Switch>
             </AppShell>
+            </DialogsProvider>
           </TooltipProvider>
         </ThemeProvider>
       </QueryClientProvider>

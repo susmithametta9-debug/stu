@@ -13,7 +13,7 @@
 import { useTheme } from "@/app/ThemeContext";
 import FallingPetals from "@/components/art/FallingPetals";
 import Landscape from "@/components/art/Landscape";
-import { SCENE_PALETTES, useTimeOfDay } from "@/components/art/timeOfDay";
+import { SCENE_PALETTES, sceneFor, useTimeOfDay } from "@/components/art/timeOfDay";
 import { cn } from "@/lib/utils";
 import { Pause, Play, RotateCcw, Square, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -33,9 +33,9 @@ export default function ZenMode({
   subtitle?: string;
   onExit: () => void;
 }) {
-  const timeOfDay = useTimeOfDay();
-  const palette = SCENE_PALETTES[timeOfDay];
-  const { petals } = useTheme();
+  const { petals, theme } = useTheme();
+  const scene = sceneFor(useTimeOfDay(), theme);
+  const palette = SCENE_PALETTES[scene];
   const controlsVisible = useMouseActivity();
   const isBreak = timer.phase === "break";
 
@@ -45,7 +45,7 @@ export default function ZenMode({
   // Rendered straight into <body>, so no page animation or layout can box it in.
   return createPortal(
     <div className="fixed inset-0 z-[70] overflow-hidden" style={{ background: palette.sky[0] }}>
-      <Landscape timeOfDay={timeOfDay} tall className="absolute inset-0 h-full w-full" />
+      <Landscape timeOfDay={scene} tall className="absolute inset-0 h-full w-full" />
       {/* A soft pool of light behind the timer, so it reads over any sky */}
       <div
         className="absolute inset-0"

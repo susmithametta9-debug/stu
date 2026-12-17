@@ -7,20 +7,20 @@
  */
 import FallingPetals from "@/components/art/FallingPetals";
 import Landscape from "@/components/art/Landscape";
-import { greetingFor, SCENE_PALETTES, useTimeOfDay } from "@/components/art/timeOfDay";
+import { greetingFor, SCENE_PALETTES, sceneFor, useTimeOfDay } from "@/components/art/timeOfDay";
 import { useTheme } from "@/app/ThemeContext";
 import { format } from "date-fns";
 import { quietThoughtForToday } from "./quietThoughts";
 
 export default function TodayHero({ name, summary }: { name: string; summary: string }) {
-  const timeOfDay = useTimeOfDay();
-  const palette = SCENE_PALETTES[timeOfDay];
   const greeting = greetingFor();
-  const { petals } = useTheme();
+  const { petals, theme } = useTheme();
+  const scene = sceneFor(useTimeOfDay(), theme);
+  const palette = SCENE_PALETTES[scene];
 
   return (
     <section className="relative h-[300px] overflow-hidden rounded-[28px] shadow-[0_20px_50px_-28px_hsl(var(--foreground)/0.45)] ring-1 ring-border/60">
-      <Landscape timeOfDay={timeOfDay} className="absolute inset-0 h-full w-full" />
+      <Landscape timeOfDay={scene} className="absolute inset-0 h-full w-full" />
       {/* A soft wash behind the words, so they read clearly over the sky */}
       <div
         className="absolute inset-0"

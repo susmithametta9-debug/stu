@@ -14,14 +14,14 @@ export default function WorkloadStrip({ items }: { items: DueItem[] }) {
   const busiest = counts.indexOf(Math.max(...counts));
 
   return (
-    <section className="rounded-[22px] bg-card p-6 ring-1 ring-border/70">
+    <section className="surface p-6">
       <div className="flex items-baseline justify-between">
         <h2 className="font-serif text-lg font-medium tracking-wide">Next two weeks</h2>
         {counts[busiest] > 0 && (
           <span className="text-[11px] text-muted-foreground">Busiest: {format(days[busiest], "EEE d")}</span>
         )}
       </div>
-      <div className="mt-5 flex h-24 items-end gap-1.5">
+      <div className="mt-6 flex h-20 items-end gap-1.5">
         {counts.map((count, i) => (
           <div
             key={i}
@@ -29,10 +29,10 @@ export default function WorkloadStrip({ items }: { items: DueItem[] }) {
             title={`${format(days[i], "EEE MMM d")}: ${count} due`}
           >
             <div
-              className="w-full max-w-[10px] rounded-full bg-primary transition-all duration-500"
+              className="w-[5px] rounded-full bg-primary transition-all duration-500"
               style={{
-                height: `${count === 0 ? 6 : 14 + (count / max) * 86}%`,
-                opacity: count === 0 ? 0.14 : 0.45 + 0.55 * (count / max),
+                height: count === 0 ? 5 : `${18 + (count / max) * 82}%`,
+                opacity: count === 0 ? 0.18 : 0.35 + 0.6 * (count / max),
               }}
             />
           </div>

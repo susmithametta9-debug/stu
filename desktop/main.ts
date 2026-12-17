@@ -37,6 +37,17 @@ const PATHS = {
 // Washi paper / night sky, so the window never flashes white or black.
 const BACKGROUND = { light: "#f8f5ef", dark: "#0f1219" };
 
+// The window has no separate title bar: the app's own top bar is the title
+// bar. On Windows the minimize / maximize / close buttons are drawn over its
+// right end (the "overlay"), so they are colored to match the top bar
+// (--topbar in client/src/index.css, as it renders under the paper grain)
+// and recolored when the theme changes.
+const TITLE_BAR = {
+  height: 56, // = the top bar's height (h-14) in AppShell.tsx
+  light: { color: "#f7f4ee", symbolColor: "#4a4f5c" },
+  dark: { color: "#11131e", symbolColor: "#d9d3c4" },
+};
+
 const server = new ServerProcess({ entry: PATHS.serverEntry, dataDir: PATHS.dataDir, logFile: PATHS.logFile });
 let mainWindow: BrowserWindow | null = null;
 let appUrl = "";
@@ -56,6 +67,7 @@ if (!app.requestSingleInstanceLock()) {
 async function launch() {
   buildMenu(PATHS);
   ipcMain.handle("student-hub:restart", restartServer);
+  ipcMain.on("student-hub:theme", (_event, theme: unknown) => applyTheme(theme === "dark"));
 
   server.onUnexpectedExit = code => {
     dialog.showErrorBox(
@@ -90,6 +102,7 @@ function createWindow() {
     title: "Student Hub",
     backgroundColor: nativeTheme.shouldUseDarkColors ? BACKGROUND.dark : BACKGROUND.light,
     autoHideMenuBar: process.platform !== "darwin",
+    ...titleBarOptions(nativeTheme.shouldUseDarkColors),
     webPreferences: {
       preload: PATHS.preload,
       contextIsolation: true,
@@ -105,6 +118,26 @@ function createWindow() {
   mainWindow.on("closed", () => (mainWindow = null));
   keepNavigationInsideTheApp(mainWindow);
   mainWindow.loadURL(appUrl);
+}
+
+/** Frameless on Windows and macOS; Linux keeps its normal title bar. */
+function titleBarOptions(dark: boolean): Electron.BrowserWindowConstructorOptions {
+  if (process.platform === "win32") {
+    return { titleBarStyle: "hidden", titleBarOverlay: { ...TITLE_BAR[dark ? "dark" : "light"], height: TITLE_BAR.height } };
+  }
+  if (process.platform === "darwin") {
+    return { titleBarStyle: "hiddenInset", trafficLightPosition: { x: 18, y: 20 } };
+  }
+  return {};
+}
+
+/** The page switched between light and night mode: follow it. */
+function applyTheme(dark: boolean) {
+  if (!mainWindow) return;
+  mainWindow.setBackgroundColor(dark ? BACKGROUND.dark : BACKGROUND.light);
+  if (process.platform === "win32") {
+    mainWindow.setTitleBarOverlay({ ...TITLE_BAR[dark ? "dark" : "light"], height: TITLE_BAR.height });
+  }
 }
 
 /**

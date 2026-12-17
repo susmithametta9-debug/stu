@@ -12,7 +12,7 @@ import { Link } from "wouter";
 
 export default function ExamCountdown({ exams }: { exams: DueItem[] }) {
   return (
-    <section className="rounded-[22px] bg-card p-6 ring-1 ring-border/70">
+    <section className="surface p-6">
       <h2 className="font-serif text-lg font-medium tracking-wide">Exams</h2>
       {exams.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">
