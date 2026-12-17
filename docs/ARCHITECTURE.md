@@ -22,7 +22,8 @@ student-hub/
 │       │   ├── courseColors.ts one color per course
 │       │   └── utils.ts        cn() for combining CSS classes
 │       ├── components/
-│       │   ├── layout/         AppShell (sidebar, top bar), CommandPalette (Ctrl+K)
+│       │   ├── layout/         AppShell (sidebar, top bar), CommandPalette (Ctrl+K),
+│       │   │                   Scenery (branch + petals background), Enso (logo)
 │       │   ├── common/         small shared pieces used by many pages
 │       │   └── ui/             the shadcn/ui kit (buttons, dialogs...); rarely edited
 │       ├── hooks/              helpers used by the ui kit

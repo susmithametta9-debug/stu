@@ -158,16 +158,28 @@ function BackupCard() {
 }
 
 function AppearanceCard() {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, petals, setPetals } = useTheme();
   return (
     <Card>
       <CardHeader>
         <CardTitle>Appearance</CardTitle>
       </CardHeader>
-      <CardContent>
-        <label className="flex items-center justify-between text-sm">
-          Dark mode
-          <Switch checked={theme === "dark"} onCheckedChange={() => toggleTheme?.()} />
+      <CardContent className="space-y-4">
+        <label className="flex items-center justify-between gap-4 text-sm">
+          <span>
+            Night mode
+            <span className="block text-xs text-muted-foreground">Yozakura: cherry blossoms under the moon.</span>
+          </span>
+          <Switch checked={theme === "dark"} onCheckedChange={toggleTheme} />
+        </label>
+        <label className="flex items-center justify-between gap-4 text-sm">
+          <span>
+            Falling petals
+            <span className="block text-xs text-muted-foreground">
+              A few petals drifting in the background. Turn off for zero motion.
+            </span>
+          </span>
+          <Switch checked={petals} onCheckedChange={setPetals} />
         </label>
       </CardContent>
     </Card>

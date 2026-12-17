@@ -2,21 +2,22 @@
  * COURSE COLORS
  * A course uses its chosen color, or one picked from this palette by id,
  * so the same course is always the same color everywhere.
+ * The palette is soft traditional Japanese dye colors.
  */
 export const COURSE_PALETTE = [
-  "#3b82f6", // blue
-  "#a855f7", // purple
-  "#22c55e", // green
-  "#f97316", // orange
-  "#ec4899", // pink
-  "#6366f1", // indigo
-  "#14b8a6", // teal
-  "#ef4444", // red
-  "#eab308", // yellow
-  "#06b6d4", // cyan
+  "#4A6A94", // ai        indigo dye
+  "#7A9A4E", // matcha    green tea
+  "#D4849A", // sakura    cherry blossom
+  "#D9A441", // yamabuki  golden kerria
+  "#9C88C4", // fuji      wisteria
+  "#D9805A", // kaki      persimmon
+  "#4E9AA6", // asagi     pale blue-green
+  "#B5655A", // benikaba  red birch
+  "#5A8FC8", // tsuyukusa dayflower
+  "#8F8F4A", // uguisu    bush warbler
 ];
 
 export function courseColor(course: { id: number; color?: string | null } | undefined | null): string {
-  if (!course) return "#94a3b8"; // slate, for "no course"
+  if (!course) return "#9a9a92"; // nezumi (mouse grey), for "no course"
   return course.color || COURSE_PALETTE[course.id % COURSE_PALETTE.length];
 }

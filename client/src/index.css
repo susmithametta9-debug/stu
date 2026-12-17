@@ -1,17 +1,31 @@
 /*
  * GLOBAL STYLES
  * =============
+ * Theme: a Japanese garden in spring.
+ *   Light  "Haru" (spring day)        washi paper, sumi ink, matcha, sakura
+ *   Dark   "Yozakura" (night sakura)  indigo night, moonlight, glowing blossoms
+ *
  * Tailwind does almost all styling inline in components. This file only:
- *   1. defines the color palette (light: sage & cream, dark: dark academia)
- *   2. sets fonts (system fonts: the app works fully offline)
+ *   1. defines the color palette for both modes
+ *   2. sets the fonts (bundled with the app, so it works offline)
+ *   3. paints the quiet background (soft light, paper grain) and the slow
+ *      animations used by components/layout/Scenery.tsx
  * Colors are HSL triples so we can add opacity, e.g. hsl(var(--primary) / 0.5).
  */
+@import "@fontsource/zen-kaku-gothic-new/latin-400.css";
+@import "@fontsource/zen-kaku-gothic-new/latin-500.css";
+@import "@fontsource/zen-kaku-gothic-new/latin-700.css";
+@import "@fontsource/shippori-mincho/latin-500.css";
+@import "@fontsource/shippori-mincho/latin-600.css";
+@import "@fontsource/shippori-mincho/latin-700.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --font-sans: "Zen Kaku Gothic New", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Shippori Mincho", ui-serif, Georgia, serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -50,91 +64,212 @@
   --color-sidebar-ring: hsl(var(--sidebar-ring));
 }
 
-/* Light: sage green on warm cream */
+/* ---------------------------------------------------------------------------
+ * Light: Haru, a spring afternoon
+ * ------------------------------------------------------------------------- */
 :root {
-  --radius: 0.6rem;
-  --background: 42 47% 96%;
-  --foreground: 156 35% 12%;
-  --card: 40 45% 98%;
-  --card-foreground: 156 35% 12%;
-  --popover: 40 45% 98%;
-  --popover-foreground: 156 35% 12%;
-  --primary: 142 45% 36%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 142 30% 88%;
-  --secondary-foreground: 156 35% 12%;
-  --muted: 142 20% 92%;
-  --muted-foreground: 156 15% 35%;
-  --accent: 142 30% 88%;
-  --accent-foreground: 156 35% 12%;
-  --destructive: 0 70% 50%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 142 15% 84%;
-  --input: 142 15% 80%;
-  --ring: 142 45% 40%;
-  --chart-1: 142 45% 45%;
-  --chart-2: 200 60% 50%;
-  --chart-3: 30 80% 55%;
-  --chart-4: 280 50% 60%;
-  --chart-5: 340 65% 55%;
-  --sidebar: 40 35% 93%;
-  --sidebar-foreground: 156 35% 12%;
-  --sidebar-primary: 142 45% 36%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 142 25% 85%;
-  --sidebar-accent-foreground: 156 35% 12%;
-  --sidebar-border: 142 15% 84%;
-  --sidebar-ring: 142 45% 40%;
+  --radius: 0.9rem;
+
+  --background: 38 38% 96%; /* washi paper */
+  --foreground: 222 18% 20%; /* sumi ink */
+  --card: 40 50% 98.5%;
+  --card-foreground: 222 18% 20%;
+  --popover: 40 50% 98.5%;
+  --popover-foreground: 222 18% 20%;
+
+  --primary: 96 24% 38%; /* matcha */
+  --primary-foreground: 40 50% 98%;
+  --secondary: 348 55% 94%; /* sakura mist */
+  --secondary-foreground: 345 30% 30%;
+  --muted: 38 25% 92%;
+  --muted-foreground: 222 8% 46%;
+  --accent: 90 22% 91%; /* young leaf, for hover */
+  --accent-foreground: 222 18% 20%;
+  --destructive: 356 55% 52%; /* akane red */
+  --destructive-foreground: 40 50% 98%;
+
+  --border: 34 22% 86%;
+  --input: 34 20% 82%;
+  --ring: 345 50% 72%;
+
+  --chart-1: 96 24% 45%; /* matcha */
+  --chart-2: 345 55% 72%; /* sakura */
+  --chart-3: 214 32% 48%; /* ai, indigo */
+  --chart-4: 40 70% 56%; /* yamabuki gold */
+  --chart-5: 266 28% 64%; /* fuji, wisteria */
+
+  --sidebar: 38 35% 94%;
+  --sidebar-foreground: 222 18% 22%;
+  --sidebar-primary: 96 24% 38%;
+  --sidebar-primary-foreground: 40 50% 98%;
+  --sidebar-accent: 348 50% 92%;
+  --sidebar-accent-foreground: 345 30% 28%;
+  --sidebar-border: 34 22% 86%;
+  --sidebar-ring: 345 50% 72%;
+
+  /* Scenery */
+  --petal: 346 70% 84%;
+  --petal-edge: 346 55% 74%;
+  --branch: 20 18% 32%;
+  --glow-a: 348 70% 90%; /* soft sakura light, top right */
+  --glow-b: 92 35% 88%; /* leaf light, bottom left */
+  --grain-opacity: 0.05;
 }
 
-/* Dark: warm charcoal, cream text, burgundy and amber accents */
+/* ---------------------------------------------------------------------------
+ * Dark: Yozakura, cherry blossoms under the moon
+ * ------------------------------------------------------------------------- */
 .dark {
-  --background: 30 15% 9%;
-  --foreground: 40 50% 92%;
-  --card: 28 18% 13%;
-  --card-foreground: 40 50% 92%;
-  --popover: 28 20% 15%;
-  --popover-foreground: 40 50% 92%;
-  --primary: 15 60% 52%;
-  --primary-foreground: 40 60% 98%;
-  --secondary: 30 20% 22%;
-  --secondary-foreground: 40 50% 92%;
-  --muted: 28 15% 18%;
-  --muted-foreground: 40 25% 68%;
-  --accent: 30 20% 22%;
-  --accent-foreground: 40 50% 92%;
-  --destructive: 0 65% 55%;
-  --destructive-foreground: 40 60% 98%;
-  --border: 28 15% 22%;
-  --input: 28 15% 26%;
-  --ring: 15 60% 52%;
-  --chart-1: 35 70% 55%;
-  --chart-2: 15 60% 52%;
-  --chart-3: 160 40% 45%;
-  --chart-4: 200 45% 55%;
-  --chart-5: 340 50% 55%;
-  --sidebar: 28 18% 11%;
-  --sidebar-foreground: 40 50% 92%;
-  --sidebar-primary: 15 60% 52%;
-  --sidebar-primary-foreground: 40 60% 98%;
-  --sidebar-accent: 30 20% 20%;
-  --sidebar-accent-foreground: 40 50% 92%;
-  --sidebar-border: 28 15% 20%;
-  --sidebar-ring: 15 60% 52%;
+  --background: 226 28% 8%; /* night indigo */
+  --foreground: 38 30% 89%; /* moonlight */
+  --card: 226 24% 11%;
+  --card-foreground: 38 30% 89%;
+  --popover: 226 24% 12.5%;
+  --popover-foreground: 38 30% 89%;
+
+  --primary: 345 62% 76%; /* blossom under lantern light */
+  --primary-foreground: 226 30% 10%;
+  --secondary: 226 20% 17%;
+  --secondary-foreground: 38 30% 89%;
+  --muted: 226 20% 14.5%;
+  --muted-foreground: 226 12% 63%;
+  --accent: 340 22% 17%; /* faint blossom tint, for hover */
+  --accent-foreground: 38 30% 92%;
+  --destructive: 356 60% 62%;
+  --destructive-foreground: 226 30% 10%;
+
+  --border: 226 18% 18%;
+  --input: 226 18% 22%;
+  --ring: 345 60% 72%;
+
+  --chart-1: 345 62% 76%; /* sakura */
+  --chart-2: 96 28% 62%; /* matcha */
+  --chart-3: 44 70% 72%; /* moon gold */
+  --chart-4: 266 40% 74%; /* wisteria */
+  --chart-5: 190 38% 62%; /* asagi */
+
+  --sidebar: 226 28% 9.5%;
+  --sidebar-foreground: 38 25% 86%;
+  --sidebar-primary: 345 62% 76%;
+  --sidebar-primary-foreground: 226 30% 10%;
+  --sidebar-accent: 340 22% 16%;
+  --sidebar-accent-foreground: 345 60% 86%;
+  --sidebar-border: 226 18% 15%;
+  --sidebar-ring: 345 60% 72%;
+
+  --petal: 345 70% 82%;
+  --petal-edge: 345 60% 70%;
+  --branch: 226 30% 24%;
+  --glow-a: 44 60% 75%; /* moon */
+  --glow-b: 345 50% 40%; /* distant lantern */
+  --grain-opacity: 0.06;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
   }
   body {
-    @apply bg-background text-foreground antialiased;
-    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    @apply text-foreground antialiased;
+    font-family: "Zen Kaku Gothic New", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background-color: hsl(var(--background));
+    /* Soft light falling across the page. Fixed, so it never scrolls. */
+    background-image:
+      radial-gradient(60rem 40rem at 100% -10%, hsl(var(--glow-a) / 0.55), transparent 60%),
+      radial-gradient(50rem 35rem at -10% 110%, hsl(var(--glow-b) / 0.45), transparent 60%);
+    background-attachment: fixed;
+  }
+  .dark body {
+    background-image:
+      radial-gradient(26rem 26rem at 90% 4%, hsl(var(--glow-a) / 0.14), transparent 65%),
+      radial-gradient(60rem 40rem at -10% 110%, hsl(var(--glow-b) / 0.16), transparent 60%),
+      linear-gradient(180deg, hsl(228 32% 7%), hsl(226 28% 9%));
+  }
+  /* Washi paper grain over everything (very faint, never blocks clicks). */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: var(--grain-opacity);
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  .dark body::after {
+    mix-blend-mode: screen;
   }
   h1, h2, h3 {
-    font-family: ui-serif, Georgia, "Times New Roman", serif;
-    letter-spacing: -0.01em;
+    font-family: "Shippori Mincho", ui-serif, Georgia, serif;
+    font-weight: 600;
+    letter-spacing: 0.01em;
   }
+  ::selection {
+    background: hsl(var(--petal) / 0.6);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Scenery animations (components/layout/Scenery.tsx)
+ * Slow and few, so they feel like a breeze, never a distraction.
+ * ------------------------------------------------------------------------- */
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg) rotateX(0deg);
+    opacity: 0;
+  }
+  8%,
+  90% {
+    opacity: var(--petal-opacity);
+  }
+  50% {
+    transform: translate3d(calc(var(--drift) * 0.55), 52vh, 0) rotate(200deg) rotateX(160deg);
+  }
+  100% {
+    transform: translate3d(var(--drift), 110vh, 0) rotate(380deg) rotateX(320deg);
+    opacity: 0;
+  }
+}
+.petal {
+  position: absolute;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: petal-fall var(--duration) linear var(--delay) infinite;
+}
+@keyframes branch-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-1deg); }
+}
+.branch-sway {
+  transform-origin: 100% 0%;
+  animation: branch-sway 10s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.05); opacity: 0.85; }
+}
+.breathe {
+  animation: breathe 8s ease-in-out infinite;
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.page-enter {
+  animation: fade-up 0.5s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .petal { display: none; }
+  .branch-sway, .breathe, .page-enter { animation: none !important; }
 }
 
 /* Rich text inside notes */
@@ -155,4 +290,11 @@
   float: left;
   height: 0;
   pointer-events: none;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Focus timer: a faint lantern glow around the ring at night.               */
+/* ------------------------------------------------------------------------- */
+.dark .timer-ring {
+  filter: drop-shadow(0 0 10px hsl(var(--primary) / 0.35));
 }

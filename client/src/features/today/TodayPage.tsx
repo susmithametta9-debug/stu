@@ -66,7 +66,13 @@ export default function TodayPage() {
     <div className="space-y-6">
       <PageHeader
         title={`${greeting()}, ${profile?.name ?? "Student"}`}
-        description={format(new Date(), "EEEE, MMMM d")}
+        description={
+          <>
+            {format(new Date(), "EEEE, MMMM d")}
+            <span className="mx-2 text-primary/50">·</span>
+            <span className="font-serif italic">{quietThoughtForToday()}</span>
+          </>
+        }
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
@@ -256,4 +262,28 @@ function greeting() {
   if (hour < 12) return "Good morning";
   if (hour < 18) return "Good afternoon";
   return "Good evening";
+}
+
+/**
+ * One calm line for the day. Same line all day, a new one tomorrow.
+ * Written for this app; add your own.
+ */
+const QUIET_THOUGHTS = [
+  "One page at a time.",
+  "Slow is smooth, smooth is steady.",
+  "Breathe in. Begin.",
+  "The blossoms don't hurry, and still they bloom.",
+  "Small steps, every day.",
+  "Rest is part of the work.",
+  "Begin where you are.",
+  "Clear the desk, clear the mind.",
+  "A little understanding beats a lot of memorizing.",
+  "Be gentle with yourself today.",
+  "Water, a stretch, then the next task.",
+  "Focus on the one thing in front of you.",
+];
+
+function quietThoughtForToday() {
+  const dayNumber = Math.floor(Date.now() / 86_400_000);
+  return QUIET_THOUGHTS[dayNumber % QUIET_THOUGHTS.length];
 }

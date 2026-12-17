@@ -5,6 +5,7 @@
  * Right: progress toward the daily goal, streak, last 7 days, time per
  * course, and recent sessions. Stats come from shared/focusStats.ts.
  */
+import { cn } from "@/lib/utils";
 import CourseSelect from "@/components/common/CourseSelect";
 import CourseTag from "@/components/common/CourseTag";
 import PageHeader from "@/components/common/PageHeader";
@@ -58,7 +59,7 @@ export default function FocusPage() {
               {timer.phase === "focus" ? "Focus" : "Break"}
             </p>
             <TimerRing progress={timer.progress} phase={timer.phase}>
-              <span className="font-mono text-6xl font-semibold tabular-nums">{clock}</span>
+              <span className="font-serif text-6xl font-medium tabular-nums tracking-wider">{clock}</span>
             </TimerRing>
             <div className="flex gap-2">
               {timer.running ? (
@@ -169,15 +170,15 @@ function TimerRing({ progress, phase, children }: { progress: number; phase: str
   const radius = 120;
   const circumference = 2 * Math.PI * radius;
   return (
-    <div className="relative flex h-72 w-72 items-center justify-center">
-      <svg className="absolute inset-0 -rotate-90" viewBox="0 0 280 280">
-        <circle cx="140" cy="140" r={radius} fill="none" strokeWidth="10" className="stroke-muted" />
+    <div className={cn("relative flex h-72 w-72 items-center justify-center", phase !== "focus" && "breathe")}>
+      <svg className="timer-ring absolute inset-0 -rotate-90" viewBox="0 0 280 280">
+        <circle cx="140" cy="140" r={radius} fill="none" strokeWidth="6" className="stroke-muted" />
         <circle
           cx="140"
           cy="140"
           r={radius}
           fill="none"
-          strokeWidth="10"
+          strokeWidth="6"
           strokeLinecap="round"
           className={phase === "focus" ? "stroke-primary" : "stroke-chart-2"}
           strokeDasharray={circumference}

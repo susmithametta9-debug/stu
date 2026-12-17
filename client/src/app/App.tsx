@@ -18,7 +18,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <ThemeProvider defaultTheme="light" switchable>
+        <ThemeProvider>
           <TooltipProvider>
             <Toaster richColors position="bottom-right" />
             <AppShell>

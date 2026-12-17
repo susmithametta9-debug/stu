@@ -72,7 +72,8 @@ the rest of the code is variations on it.
 3. `client/src/app/routes.tsx`: **the list of pages.** The sidebar, the
    keyboard shortcuts and the search box all read this one list.
 4. `client/src/components/layout/AppShell.tsx`: the sidebar and top bar.
-5. `client/src/components/common/`: small shared pieces (page header, empty
+5. `client/src/index.css`: the whole look. The "Haru" (spring day) and "Yozakura" (night blossoms) color palettes, fonts, paper grain and the gentle animations all live here, explained section by section. `components/layout/Scenery.tsx` draws the cherry branch and falling petals.
+6. `client/src/components/common/`: small shared pieces (page header, empty
    state, stat tile, course tag, course picker).
 
 Try it: change a page's `label` in `routes.tsx` and watch the sidebar change.
