@@ -9,7 +9,9 @@
     "start": "NODE_ENV=production node dist/main.js",
     "check": "tsc --noEmit",
     "test": "vitest run",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "desktop": "pnpm build && node desktop/assemble.mjs && electron release/app",
+    "desktop:dist": "pnpm build && node desktop/assemble.mjs && cd release/app && electron-builder --config ../../desktop/electron-builder.yml --publish never"
   },
   "dependencies": {
     "@fontsource/shippori-mincho": "^5.3.1",
@@ -52,7 +54,7 @@
     "@tiptap/starter-kit": "^3.17.1",
     "@types/multer": "^2.0.0",
     "adm-zip": "^0.5.16",
-    "better-sqlite3": "^12.6.2",
+    "better-sqlite3": "^12.11.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
@@ -87,6 +89,8 @@
     "@vitejs/plugin-react": "^5.0.4",
     "add": "^2.0.6",
     "autoprefixer": "^10.4.20",
+    "electron": "^42.11.18",
+    "electron-builder": "^26.18.0",
     "esbuild": "^0.25.0",
     "pnpm": "^10.15.1",
     "postcss": "^8.4.47",
@@ -104,7 +108,14 @@
       "tailwindcss>nanoid": "3.3.7"
     },
     "onlyBuiltDependencies": [
-      "better-sqlite3"
+      "better-sqlite3",
+      "electron"
     ]
-  }
+  },
+  "description": "Your whole semester in one calm place. Works offline.",
+  "author": {
+    "name": "Student Hub",
+    "email": "hello@studenthub.app"
+  },
+  "homepage": "https://studenthub.app"
 }

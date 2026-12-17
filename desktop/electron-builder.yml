@@ -1,0 +1,55 @@
+# INSTALLER SETTINGS (electron-builder)
+# Packages release/app (made by desktop/assemble.mjs) into installers in
+# release/installers. Run with: pnpm desktop:dist
+#
+#   Windows  Student Hub Setup x.y.z.exe   (choose install folder, desktop shortcut)
+#   macOS    Student Hub-x.y.z-arm64.dmg   (drag to Applications)
+#   Linux    Student Hub-x.y.z.AppImage, .deb
+#
+# Each installer must be built on its own OS (GitHub Actions does all three:
+# see .github/workflows/desktop.yml).
+
+appId: app.studenthub.desktop
+productName: Student Hub
+copyright: Copyright © 2026 Student Hub
+
+# electron-builder runs with release/app as its project folder (see the
+# desktop:dist script), so these paths are relative to release/app. Running
+# it from the repo root would make it copy the root's 200+ dev packages.
+directories:
+  app: .
+  output: ../installers
+  buildResources: ../../desktop/icons
+
+# assemble.mjs already fetched the SQLite driver built for Electron.
+npmRebuild: false
+# Plain files instead of an archive: the server runs from them as a separate process.
+asar: false
+
+artifactName: "${productName}-${version}-${arch}.${ext}"
+
+win:
+  target: nsis
+  icon: icon.png
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Student Hub
+  artifactName: "${productName} Setup ${version}.${ext}"
+
+mac:
+  target: [dmg, zip]
+  icon: icon.png
+  category: public.app-category.education
+
+linux:
+  target: [AppImage, deb]
+  icon: icon.png
+  category: Education
+  synopsis: Your whole semester in one calm place.
+  maintainer: Student Hub
+
+# No auto-update server (yet): installers are downloaded from your website.
+publish: []

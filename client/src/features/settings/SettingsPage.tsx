@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { api } from "@/lib/api";
+import { desktop } from "@/lib/desktop";
 import { keys, refresh, useProfile } from "@/lib/queries";
 import type { Profile } from "@shared/models";
 import { useQuery } from "@tanstack/react-query";
@@ -96,7 +97,7 @@ function FocusCard({ profile }: { profile: Profile }) {
 
 function BackupCard() {
   const inputRef = useRef<HTMLInputElement>(null);
-  const { data: info } = useQuery({
+  const { data: info, refetch: refetchInfo } = useQuery({
     queryKey: ["backupInfo"],
     queryFn: () => api.get<{ dataFolder: string; databaseBytes: number; restorePending: boolean }>("/backup/info"),
   });
@@ -106,7 +107,14 @@ function BackupCard() {
     if (!confirm("Replace ALL current data with this backup? (Your current data is kept as a safety copy.)")) return;
     try {
       const result = await api.upload<{ message: string }>("/backup/restore", [file], "file");
+      if (desktop) {
+        // The desktop app can finish the restore right away.
+        toast.success("Backup restored. Reloading...");
+        await desktop.restart();
+        return;
+      }
       toast.success(result.message, { duration: 10000 });
+      refetchInfo();
     } catch (error) {
       toast.error((error as Error).message);
     }
@@ -139,7 +147,14 @@ function BackupCard() {
           <input ref={inputRef} type="file" accept=".db" hidden onChange={e => restore(e.target.files?.[0])} />
         </div>
         {info?.restorePending && (
-          <p className="text-sm font-medium text-primary">A restore is waiting. Restart Student Hub to finish it.</p>
+          <p className="flex flex-wrap items-center gap-3 text-sm font-medium text-primary">
+            A restore is waiting. Restart Student Hub to finish it.
+            {desktop && (
+              <Button size="sm" variant="outline" onClick={() => desktop?.restart()}>
+                Restart now
+              </Button>
+            )}
+          </p>
         )}
         <div className="flex items-start gap-3 rounded-lg bg-muted p-3 text-sm">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />

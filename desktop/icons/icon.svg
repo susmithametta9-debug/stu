@@ -1,0 +1,36 @@
+<!-- Student Hub app icon: an ensō brush circle on washi paper, with one
+     cherry blossom. Rendered to icon.png (1024x1024) for the installers. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBF7EF"/>
+      <stop offset="1" stop-color="#F1E9DB"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.72" cy="0.28" r="0.6">
+      <stop offset="0" stop-color="#F6D5DD" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#F6D5DD" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="ink" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="14"/>
+    </filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="188" fill="url(#paper)"/>
+  <rect x="100" y="100" width="824" height="824" rx="188" fill="url(#glow)"/>
+  <rect x="100.5" y="100.5" width="823" height="823" rx="187.5" fill="none" stroke="#E3D8C6" stroke-width="3"/>
+  <!-- ensō -->
+  <path filter="url(#ink)"
+        d="M590 268C420 222 262 330 250 512c-12 182 136 292 292 272 154-20 250-162 222-310-15-82-66-140-118-170"
+        fill="none" stroke="#3E4A3A" stroke-width="58" stroke-linecap="round" opacity="0.92"/>
+  <!-- one blossom -->
+  <g transform="translate(512 512)">
+    <g fill="#F2B8C6" stroke="#D88EA2" stroke-width="3">
+      <ellipse cx="0" cy="-46" rx="30" ry="44"/>
+      <ellipse cx="0" cy="-46" rx="30" ry="44" transform="rotate(72)"/>
+      <ellipse cx="0" cy="-46" rx="30" ry="44" transform="rotate(144)"/>
+      <ellipse cx="0" cy="-46" rx="30" ry="44" transform="rotate(216)"/>
+      <ellipse cx="0" cy="-46" rx="30" ry="44" transform="rotate(288)"/>
+    </g>
+    <circle r="15" fill="#D9A441"/>
+  </g>
+</svg>

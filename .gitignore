@@ -126,3 +126,6 @@ console_outputs/
 
 # Local Student Hub data (never commit your own database)
 data/
+
+# Desktop app build output (desktop/assemble.mjs, electron-builder)
+release/

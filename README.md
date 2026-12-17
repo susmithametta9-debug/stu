@@ -37,10 +37,19 @@ pnpm dev        # http://localhost:3000, reloads as you edit
 | `pnpm start` | Run the built app. |
 | `pnpm check` | Type-check everything. |
 | `pnpm test` | Run the unit tests. |
+| `pnpm desktop` | Open it as a desktop app. |
+| `pnpm desktop:dist` | Build installers for this OS into `release/installers/`. |
 
 Your data is one file: `data/student-hub.db` in development, or the folder in
-`STUDENT_HUB_DATA_DIR` when that variable is set (the desktop app will set it to
+`STUDENT_HUB_DATA_DIR` when that variable is set (the desktop app sets it to
 the system's app-data folder).
+
+## The desktop app
+
+Student Hub ships as a normal downloadable app: a Windows `.exe` installer,
+a macOS `.dmg`, and a Linux `.AppImage`/`.deb`. The **Desktop installers**
+GitHub Action builds all of them; push a tag like `v1.0.0` and they're
+attached to a draft release. See [desktop/README.md](desktop/README.md).
 
 ## Find your way around the code
 

@@ -73,6 +73,13 @@ student-hub/
 │   ├── spacedRepetition.ts     flashcard scheduling
 │   └── focusStats.ts           focus totals and streaks
 │
+├── desktop/                    THE DOWNLOADABLE APP (Electron); see desktop/README.md
+│   ├── main.ts                 starts the server, opens the window, quits cleanly
+│   ├── serverProcess.ts        runs the server as a background process
+│   ├── preload.ts              the one bridge into the page (restart)
+│   ├── assemble.mjs            builds the slim app folder release/app/
+│   └── electron-builder.yml    installer settings
+│
 └── docs/                       guides (you are here); docs/archive has old notes
 ```
 

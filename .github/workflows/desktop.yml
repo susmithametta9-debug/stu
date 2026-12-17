@@ -1,0 +1,71 @@
+# Builds the desktop installers on Windows, macOS and Linux.
+#
+#   Run it by hand:  GitHub -> Actions -> "Desktop installers" -> Run workflow
+#   Or tag a release: git tag v1.0.0 && git push --tags
+#                    (the installers are then attached to a draft GitHub Release)
+#
+# The installers are unsigned. See desktop/README.md, "Code signing", to
+# remove the "unknown developer" warnings on Windows and macOS.
+name: Desktop installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, platform: --win, arch: x64 }
+          - { os: macos-latest, platform: --mac, arch: arm64 }
+          - { os: macos-latest, platform: --mac, arch: x64 }
+          - { os: ubuntu-latest, platform: --linux, arch: x64 }
+    runs-on: ${{ matrix.os }}
+    env:
+      TARGET_ARCH: ${{ matrix.arch }}
+      CSC_IDENTITY_AUTO_DISCOVERY: "false" # unsigned until a certificate is added
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build
+      - run: node desktop/assemble.mjs
+      - name: Package installers
+        working-directory: release/app
+        shell: bash
+        run: ../../node_modules/.bin/electron-builder --config ../../desktop/electron-builder.yml --publish never ${{ matrix.platform }} --${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: student-hub-${{ runner.os }}-${{ matrix.arch }}
+          path: |
+            release/installers/*.exe
+            release/installers/*.dmg
+            release/installers/*.zip
+            release/installers/*.AppImage
+            release/installers/*.deb
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: installers/*
