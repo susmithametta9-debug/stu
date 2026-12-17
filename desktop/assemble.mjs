@@ -17,7 +17,7 @@
  * from the dev toolchain (Vite, TypeScript, React sources) ships.
  *
  * Run after `pnpm build`:   node desktop/assemble.mjs [--arch x64|arm64]
- * (or set TARGET_ARCH; defaults to this computer)
+ * (or set TARGET_ARCH / TARGET_PLATFORM; both default to this computer)
  */
 import { build } from "esbuild";
 import { execFileSync } from "node:child_process";
@@ -34,6 +34,8 @@ const electronVersion = require("electron/package.json").version;
 const sqliteVersion = require("better-sqlite3/package.json").version;
 const archArg = process.argv.indexOf("--arch");
 const arch = archArg > -1 ? process.argv[archArg + 1] : process.env.TARGET_ARCH || process.arch;
+// Usually this computer's OS; set TARGET_PLATFORM=win32 to build Windows from Linux.
+const platform = process.env.TARGET_PLATFORM || process.platform;
 
 step("Checking the UI build", () => {
   if (!fs.existsSync(path.join(ROOT, "dist", "public", "index.html"))) {
@@ -102,11 +104,11 @@ step("Installing the SQLite driver", () => {
   run("npm", ["install", "--omit=dev", "--ignore-scripts", "--no-audit", "--no-fund", "--no-package-lock"], OUT);
 });
 
-step(`Fetching SQLite driver for Electron ${electronVersion} (${process.platform}-${arch})`, () => {
+step(`Fetching SQLite driver for Electron ${electronVersion} (${platform}-${arch})`, () => {
   const moduleDir = path.join(OUT, "node_modules", "better-sqlite3");
   const prebuildInstall = path.join(OUT, "node_modules", "prebuild-install", "bin.js");
   try {
-    run(process.execPath, [prebuildInstall, "--runtime=electron", `--target=${electronVersion}`, `--arch=${arch}`, `--platform=${process.platform}`], moduleDir);
+    run(process.execPath, [prebuildInstall, "--runtime=electron", `--target=${electronVersion}`, `--arch=${arch}`, `--platform=${platform}`], moduleDir);
   } catch {
     // Prebuilt drivers appear a few weeks after each new Electron release.
     throw new Error(

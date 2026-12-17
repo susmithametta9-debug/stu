@@ -29,8 +29,13 @@ asar: false
 artifactName: "${productName}-${version}-${arch}.${ext}"
 
 win:
-  target: nsis
+  # nsis = the "Setup.exe" installer (building it on Linux/macOS needs Wine).
+  # zip  = a portable copy: unzip, double-click Student Hub.exe. Builds anywhere.
+  target: [nsis, zip]
   icon: icon.png
+  # Editing the .exe's icon/version needs Wine on Linux; skipping it lets the
+  # Windows build be made from any OS.
+  signAndEditExecutable: false
 nsis:
   oneClick: false
   perMachine: false
