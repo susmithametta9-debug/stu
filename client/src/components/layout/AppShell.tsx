@@ -95,20 +95,20 @@ function NavLink({ route, active }: { route: AppRoute; active: boolean }) {
       href={route.path}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex items-center gap-3 rounded-[10px] px-3 py-[7px] text-[13.5px] transition-colors duration-200",
+        "nav-item group relative flex items-center gap-3 rounded-[10px] px-3 py-[7px] text-[13.5px] transition-colors duration-200",
         active
-          ? "bg-foreground/[0.06] text-foreground dark:bg-foreground/[0.07]"
-          : "text-sidebar-foreground/65 hover:bg-foreground/[0.035] hover:text-sidebar-foreground"
+          ? "nav-active nav-glow text-foreground"
+          : "text-sidebar-foreground/80 hover:bg-foreground/[0.035] hover:text-sidebar-foreground"
       )}
     >
       {/* a short vermilion brush mark beside the page you're on */}
       <span
         className={cn(
           "absolute -left-3 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-shu transition-opacity duration-300",
-          active ? "opacity-80" : "opacity-0"
+          active ? "opacity-100 shadow-[0_0_10px_hsl(var(--glow))]" : "opacity-0"
         )}
       />
-      <Icon className={cn("h-[17px] w-[17px] shrink-0", active ? "text-primary" : "opacity-75")} strokeWidth={1.6} />
+      <Icon className={cn("h-[17px] w-[17px] shrink-0", active ? "icon-glow text-primary" : "opacity-85")} strokeWidth={1.6} />
       <span className={cn("flex-1", active && "font-medium")}>{route.label}</span>
       {route.shortcut && (
         <span className="text-[10px] tabular-nums text-muted-foreground/0 transition-colors duration-300 group-hover:text-muted-foreground/60">

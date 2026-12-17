@@ -18,7 +18,7 @@ import { keys, refresh, useAllNotes, useNotebooks, type NotebookWithCount } from
 import { cn } from "@/lib/utils";
 import type { Note } from "@shared/models";
 import { format, isThisYear, isToday } from "date-fns";
-import { NotebookPen, Pencil, Pin, Plus, Search, Trash2 } from "lucide-react";
+import { Maximize2, Minimize2, NotebookPen, Pencil, Pin, Plus, Search, Trash2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useLocation, useSearch } from "wouter";
@@ -32,6 +32,14 @@ export default function NotesPage() {
   const openNoteId = Number(new URLSearchParams(useSearch()).get("note")) || null;
   const [notebookId, setNotebookId] = useState<number | null>(null);
   const [filter, setFilter] = useState("");
+  // Full screen: the editor takes over the whole window; Esc brings the columns back.
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    if (!full) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFull(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [full]);
 
   // Opening a note by URL also selects its notebook.
   const openNote = allNotes.find(n => n.id === openNoteId) ?? null;
@@ -112,9 +120,14 @@ export default function NotesPage() {
       description="Write it down once, in your own words. Lines like “term :: definition” can become flashcards."
       actions={
         notebooks.length > 0 && (
-          <Button variant="outline" onClick={newNotebook}>
-            <Plus /> New notebook
-          </Button>
+          <>
+            <Button variant="outline" onClick={() => setFull(true)} title="Full screen (Esc to leave)">
+              <Maximize2 /> Full screen
+            </Button>
+            <Button variant="outline" onClick={newNotebook}>
+              <Plus /> New notebook
+            </Button>
+          </>
         )
       }
     />
@@ -144,7 +157,14 @@ export default function NotesPage() {
   return (
     <>
       {header}
-      <div className="surface grid h-[calc(100vh-15.5rem)] min-h-[520px] grid-cols-[210px_280px_1fr] overflow-hidden">
+      <div
+        className={cn(
+          "surface relative grid overflow-hidden",
+          full
+            ? "fixed inset-0 z-50 h-auto grid-cols-1 rounded-none bg-background [&>*:not(:last-child)]:hidden"
+            : "h-[calc(100vh-15.5rem)] min-h-[520px] grid-cols-[210px_280px_1fr]"
+        )}
+      >
         {/* Column 1: notebooks */}
         <aside className="flex min-h-0 flex-col border-r border-border/60 bg-muted/25">
           <p className="eyebrow px-5 pb-2 pt-5">Notebooks</p>
@@ -220,6 +240,18 @@ export default function NotesPage() {
           )}
         </section>
       </div>
+      {full && (
+        <Button
+          variant="outline"
+          size="icon"
+          className="glow-soft fixed bottom-5 right-5 z-[60] h-10 w-10 rounded-full bg-card/90 backdrop-blur"
+          onClick={() => setFull(false)}
+          aria-label="Leave full screen"
+          title="Leave full screen (Esc)"
+        >
+          <Minimize2 />
+        </Button>
+      )}
     </>
   );
 }
