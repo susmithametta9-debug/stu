@@ -91,7 +91,7 @@ export default function RichTextEditor({
     },
     editorProps: {
       attributes: {
-        class: 'prose-note max-w-none focus:outline-none min-h-[50vh] p-4',
+        class: 'prose-note mx-auto max-w-[68ch] focus:outline-none min-h-[50vh] px-8 py-8',
       },
     },
   });
@@ -148,7 +148,7 @@ export default function RichTextEditor({
   return (
     <div className="h-full flex flex-col border-0 bg-card">
       {editable && (
-        <div className="border-b bg-muted/50 p-2 flex flex-wrap gap-1 shrink-0">
+        <div className="border-b border-border/60 bg-muted/30 px-4 py-2 flex flex-wrap gap-1 shrink-0">
           {/* Text Formatting */}
           <div className="flex gap-1 border-r pr-2">
             <MenuButton

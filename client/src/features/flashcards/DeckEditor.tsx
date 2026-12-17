@@ -29,7 +29,7 @@ export default function DeckEditor({ deck, onBack }: { deck: DeckSummary; onBack
       <Button variant="ghost" size="sm" onClick={onBack}>
         ← Decks
       </Button>
-      <h2 className="text-2xl font-semibold">{deck.title}</h2>
+      <h2 className="font-serif text-2xl font-medium tracking-wide">{deck.title}</h2>
       <div className="grid gap-6 lg:grid-cols-2">
         <AddOneCard deckId={deck.id} onAdded={refreshCards} />
         <BulkAdd deckId={deck.id} onAdded={refreshCards} />

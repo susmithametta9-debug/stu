@@ -72,7 +72,7 @@ notebooksRouter.post(
         userId: LOCAL_USER_ID,
         title: requireText(req.body.title, "Notebook title"),
         description: optionalText(req.body.description),
-        color: optionalText(req.body.color) ?? "#4F46E5",
+        color: optionalText(req.body.color) ?? null, // null = pick from the palette
         courseId: optionalId(req.body.courseId),
         createdAt: now,
         updatedAt: now,

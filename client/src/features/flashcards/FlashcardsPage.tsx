@@ -11,9 +11,7 @@ import CourseSelect from "@/components/common/CourseSelect";
 import CourseTag from "@/components/common/CourseTag";
 import EmptyState from "@/components/common/EmptyState";
 import PageHeader from "@/components/common/PageHeader";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { keys, refresh, useDecks } from "@/lib/queries";
@@ -50,28 +48,45 @@ export default function FlashcardsPage() {
           Make a deck per course or per exam, then paste in your terms.
         </EmptyState>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {decks.map(deck => (
-            <Card key={deck.id}>
-              <CardContent className="space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-semibold">{deck.title}</p>
-                    <CourseTag courseId={deck.courseId} />
+            // Each deck is drawn as a small stack of paper cards.
+            <div key={deck.id} className="relative pb-2">
+              <div className="absolute inset-x-4 bottom-0 h-full rounded-[22px] bg-card/60 ring-1 ring-border/50" aria-hidden />
+              <div className="absolute inset-x-2 bottom-1 h-full rounded-[22px] bg-card/80 ring-1 ring-border/60" aria-hidden />
+              <div className="relative rounded-[22px] bg-card p-6 ring-1 ring-border/70 transition-transform duration-300 hover:-translate-y-0.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-serif text-lg font-medium">{deck.title}</p>
+                    <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
+                      <CourseTag courseId={deck.courseId} />
+                      <span>{deck.cardCount} cards</span>
+                    </div>
                   </div>
-                  {deck.dueCount > 0 && <Badge>{deck.dueCount} due</Badge>}
+                  {deck.dueCount > 0 ? (
+                    <span className="text-right">
+                      <span className="block font-serif text-2xl leading-none text-shu">{deck.dueCount}</span>
+                      <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">due</span>
+                    </span>
+                  ) : (
+                    <span className="text-[11px] text-muted-foreground">all reviewed</span>
+                  )}
                 </div>
-                <p className="text-sm text-muted-foreground">{deck.cardCount} cards</p>
-                <div className="flex gap-2">
-                  <Button className="flex-1" disabled={deck.dueCount === 0} onClick={() => navigate(`/flashcards?review=${deck.id}`)}>
+                <div className="mt-5 flex gap-2">
+                  <Button
+                    className="flex-1 rounded-full"
+                    disabled={deck.dueCount === 0}
+                    onClick={() => navigate(`/flashcards?review=${deck.id}`)}
+                  >
                     Review
                   </Button>
-                  <Button variant="secondary" size="icon" aria-label="Edit deck" onClick={() => navigate(`/flashcards?deck=${deck.id}`)}>
+                  <Button variant="ghost" size="icon" className="rounded-full" aria-label="Edit deck" onClick={() => navigate(`/flashcards?deck=${deck.id}`)}>
                     <Pencil className="h-4 w-4" />
                   </Button>
                   <Button
                     variant="ghost"
                     size="icon"
+                    className="rounded-full"
                     aria-label="Delete deck"
                     onClick={async () => {
                       if (!confirm(`Delete "${deck.title}" and its ${deck.cardCount} cards?`)) return;
@@ -82,8 +97,8 @@ export default function FlashcardsPage() {
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           ))}
         </div>
       )}

@@ -10,7 +10,8 @@ student-hub/
 │   ├── index.html              the one HTML page; React fills <div id="root">
 │   └── src/
 │       ├── main.tsx            entry point
-│       ├── index.css           colors (light + dark) and fonts
+│       ├── index.css           colors (light + dark), fonts, gentle animations
+│       ├── assets/fonts/       the tiny kanji font (made by scripts/build-kanji-font.py)
 │       ├── app/
 │       │   ├── App.tsx         providers + page switcher
 │       │   ├── routes.tsx      THE LIST OF PAGES (sidebar, shortcuts, search read it)
@@ -22,19 +23,24 @@ student-hub/
 │       │   ├── courseColors.ts one color per course
 │       │   └── utils.ts        cn() for combining CSS classes
 │       ├── components/
+│       │   ├── art/            THE ILLUSTRATIONS, all drawn in SVG code:
+│       │   │                   Landscape (painted scene for each time of day),
+│       │   │                   timeOfDay (its palettes), CherryBranch, FallingPetals,
+│       │   │                   NightSky, DistantHills, Enso (logo), Hanko (seal)
 │       │   ├── layout/         AppShell (sidebar, top bar), CommandPalette (Ctrl+K),
-│       │   │                   Scenery (branch + petals background), Enso (logo)
+│       │   │                   Scenery (the quiet background, built from art/)
 │       │   ├── common/         small shared pieces used by many pages
 │       │   └── ui/             the shadcn/ui kit (buttons, dialogs...); rarely edited
 │       ├── hooks/              helpers used by the ui kit
 │       └── features/           ONE FOLDER PER PAGE
-│           ├── today/          TodayPage, collectDueItems
+│           ├── today/          TodayPage + TodayHero, TodayStats, WeekAhead,
+│           │                   ExamCountdown, WorkloadStrip, quietThoughts
 │           ├── assignments/    AssignmentsPage, AddAssignmentDialog
 │           ├── calendar/       CalendarPage
 │           ├── todos/          TodosPage
 │           ├── notes/          NotesPage, NoteEditor, RichTextEditor, useAutosave
-│           ├── flashcards/     FlashcardsPage, DeckEditor, ReviewSession
-│           ├── focus/          FocusPage, useFocusTimer
+│           ├── flashcards/     FlashcardsPage, DeckEditor, ReviewSession (flip cards)
+│           ├── focus/          FocusPage, useFocusTimer, ZenMode (full-screen focus)
 │           ├── grades/         GradesPage, CourseGradebook
 │           ├── courses/        CoursesPage, ImportCanvasCard
 │           ├── files/          FilesPage
@@ -79,6 +85,8 @@ student-hub/
 │   ├── preload.ts              the one bridge into the page (restart)
 │   ├── assemble.mjs            builds the slim app folder release/app/
 │   └── electron-builder.yml    installer settings
+│
+├── scripts/                    build-kanji-font.py (rebuilds the kanji font subset)
 │
 └── docs/                       guides (you are here); docs/archive has old notes
 ```
@@ -142,3 +150,20 @@ These rules hold everywhere, so once you know them you can predict any file.
   uploaded file cannot run scripts against the app.
 * No analytics, no external fonts, no network calls. The app works with
   Wi-Fi off.
+
+## The look ("Haru" by day, "Yozakura" by night)
+
+| Piece | Where |
+| --- | --- |
+| Colors for both modes, fonts, all animations | `client/src/index.css` (each section explained) |
+| The painted landscape and its time-of-day palettes | `components/art/Landscape.tsx`, `components/art/timeOfDay.ts` |
+| Background behind every page | `components/layout/Scenery.tsx` |
+| Page kanji marks (今日, 課題, ...) | `kanji` + `reading` on each route in `app/routes.tsx`, drawn by `components/common/PageHeader.tsx` |
+
+Design rules the code follows:
+
+- **Decoration stays behind the work.** Scenery is `pointer-events-none` at the back; cards are opaque.
+- **Motion is slow and optional.** Petals can be turned off in Settings, and everything stops for "reduce motion".
+- **Vermilion (`--shu`) is rare.** Seal, kanji marks, overdue items, exams within three days. Nothing else.
+- **Numbers and titles use the Mincho serif**; everything else uses Zen Kaku Gothic.
+- **New kanji?** Run `python scripts/build-kanji-font.py <ShipporiMincho-Medium.ttf>` so the font includes them.

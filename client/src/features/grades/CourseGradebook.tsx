@@ -178,7 +178,7 @@ function GradeFigure({ label, percent }: { label: string; percent: number | null
   return (
     <div>
       <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className="text-3xl font-semibold">{percent === null ? "—" : letterFor(percent).letter}</p>
+      <p className="font-serif text-[2.3rem] font-medium leading-none">{percent === null ? "—" : letterFor(percent).letter}</p>
       <p className="text-sm text-muted-foreground">{percent === null ? "no scores" : `${percent.toFixed(2)}%`}</p>
     </div>
   );

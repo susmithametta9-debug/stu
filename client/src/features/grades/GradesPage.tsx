@@ -46,7 +46,7 @@ export default function GradesPage() {
           <Card className="py-4">
             <CardContent className="px-4">
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Semester GPA</p>
-              <p className="mt-1 text-4xl font-semibold">{summary?.gpa != null ? summary.gpa.toFixed(2) : "—"}</p>
+              <p className="mt-2 font-serif text-[2.6rem] font-medium leading-none">{summary?.gpa != null ? summary.gpa.toFixed(2) : "—"}</p>
               <p className="text-xs text-muted-foreground">4.0 scale, weighted by credits</p>
             </CardContent>
           </Card>

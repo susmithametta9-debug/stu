@@ -55,8 +55,8 @@ export default function NoteEditor({ note, onDeleted }: { note: Note; onDeleted:
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2 border-b px-4 py-2">
-        <Input value={title} onChange={e => setTitle(e.target.value)} className="border-0 bg-transparent text-xl font-semibold shadow-none focus-visible:ring-0" />
+      <div className="flex items-center gap-2 border-b border-border/60 px-6 py-3">
+        <Input value={title} onChange={e => setTitle(e.target.value)} className="h-auto border-0 bg-transparent px-1 font-serif text-[1.6rem] font-medium tracking-wide shadow-none focus-visible:ring-0 md:text-[1.6rem]" />
         <span className="whitespace-nowrap text-xs text-muted-foreground">
           {status === "saving" ? "Saving..." : status === "error" ? "Not saved!" : `Saved · ${format(new Date(note.updatedAt), "MMM d, h:mm a")}`}
         </span>

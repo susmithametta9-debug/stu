@@ -19,6 +19,17 @@
 @import "@fontsource/shippori-mincho/latin-600.css";
 @import "@fontsource/shippori-mincho/latin-700.css";
 @import "tailwindcss";
+
+/* The few kanji the app uses (page marks, the 学 seal), in Shippori Mincho.
+   A tiny subset made by scripts/build-kanji-font.py; it joins the main
+   "Shippori Mincho" family, so Japanese characters just work. */
+@font-face {
+  font-family: "Shippori Mincho";
+  src: url("./assets/fonts/shippori-mincho-kanji.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+3000-303F, U+3040-30FF, U+4E00-9FFF;
+}
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
@@ -26,6 +37,8 @@
 @theme inline {
   --font-sans: "Zen Kaku Gothic New", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: "Shippori Mincho", ui-serif, Georgia, serif;
+  --color-shu: hsl(var(--shu));
+  --color-shu-foreground: hsl(var(--shu-foreground));
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -114,6 +127,12 @@
   --glow-a: 348 70% 90%; /* soft sakura light, top right */
   --glow-b: 92 35% 88%; /* leaf light, bottom left */
   --grain-opacity: 0.05;
+  --hill-far: 80 18% 92.5%;
+  --hill-near: 92 15% 90%;
+
+  /* Shu: the vermilion of seals and torii gates. Used sparingly. */
+  --shu: 6 58% 48%;
+  --shu-foreground: 40 60% 97%;
 }
 
 /* ---------------------------------------------------------------------------
@@ -160,9 +179,12 @@
   --petal: 345 70% 82%;
   --petal-edge: 345 60% 70%;
   --branch: 226 30% 24%;
-  --glow-a: 44 60% 75%; /* moon */
-  --glow-b: 345 50% 40%; /* distant lantern */
   --grain-opacity: 0.06;
+  --hill-far: 230 36% 10.5%;
+  --hill-near: 232 38% 7.5%;
+
+  --shu: 6 64% 60%;
+  --shu-foreground: 230 40% 8%;
 }
 
 @layer base {
@@ -187,11 +209,11 @@
       radial-gradient(50rem 35rem at -10% 110%, hsl(var(--glow-b) / 0.45), transparent 60%);
     background-attachment: fixed;
   }
+  /* Night: deep indigo overhead, warming to plum at the horizon. */
   .dark body {
     background-image:
-      radial-gradient(26rem 26rem at 90% 4%, hsl(var(--glow-a) / 0.14), transparent 65%),
-      radial-gradient(60rem 40rem at -10% 110%, hsl(var(--glow-b) / 0.16), transparent 60%),
-      linear-gradient(180deg, hsl(228 32% 7%), hsl(226 28% 9%));
+      radial-gradient(70rem 30rem at 50% 115%, hsl(300 30% 22% / 0.35), transparent 65%),
+      linear-gradient(180deg, hsl(232 44% 6%) 0%, hsl(229 36% 9%) 55%, hsl(250 26% 11%) 100%);
   }
   /* Washi paper grain over everything (very faint, never blocks clicks). */
   body::after {
@@ -272,11 +294,13 @@
   .branch-sway, .breathe, .page-enter { animation: none !important; }
 }
 
-/* Rich text inside notes */
-.prose-note h1 { font-size: 1.6rem; font-weight: 700; margin: 0.8em 0 0.4em; }
-.prose-note h2 { font-size: 1.3rem; font-weight: 600; margin: 0.8em 0 0.4em; }
-.prose-note h3 { font-size: 1.1rem; font-weight: 600; margin: 0.6em 0 0.3em; }
-.prose-note p { margin: 0.4em 0; }
+/* Rich text inside notes: a calm reading page with Mincho headings. */
+.prose-note { font-size: 1.02rem; line-height: 1.85; }
+.prose-note h1, .prose-note h2, .prose-note h3 { font-family: var(--font-serif); font-weight: 600; line-height: 1.35; }
+.prose-note h1 { font-size: 1.75rem; margin: 1em 0 0.45em; }
+.prose-note h2 { font-size: 1.4rem; margin: 1em 0 0.4em; }
+.prose-note h3 { font-size: 1.15rem; margin: 0.8em 0 0.3em; }
+.prose-note p { margin: 0.5em 0; }
 .prose-note ul { list-style: disc; padding-left: 1.4em; }
 .prose-note ol { list-style: decimal; padding-left: 1.4em; }
 .prose-note blockquote { border-left: 3px solid hsl(var(--border)); padding-left: 0.8em; color: hsl(var(--muted-foreground)); }
@@ -298,3 +322,65 @@
 .dark .timer-ring {
   filter: drop-shadow(0 0 10px hsl(var(--primary) / 0.35));
 }
+
+/* ------------------------------------------------------------------------- */
+/* Landscape motion: mist drifting on the breeze, a few stars twinkling.     */
+/* ------------------------------------------------------------------------- */
+@keyframes mist-drift {
+  from { transform: translateX(-30px); }
+  to { transform: translateX(30px); }
+}
+.mist-drift { animation: mist-drift 38s ease-in-out infinite alternate; }
+.mist-drift-slow { animation: mist-drift 64s ease-in-out infinite alternate-reverse; }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.25; }
+}
+.twinkle { animation: twinkle 7s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mist-drift, .mist-drift-slow, .twinkle { animation: none; }
+}
+@keyframes shimmer {
+  0%, 100% { opacity: 0.55; transform: translateX(0); }
+  50% { opacity: 0.35; transform: translateX(4px); }
+}
+.shimmer { animation: shimmer 9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .shimmer { animation: none; } }
+
+/* ------------------------------------------------------------------------- */
+/* Zen mode breathing guide: 4 s in as the circle grows, 4 s out as it eases. */
+/* ------------------------------------------------------------------------- */
+@keyframes breath {
+  0%, 100% { transform: scale(0.72); }
+  50% { transform: scale(1.12); }
+}
+@keyframes breath-in-label {
+  0%, 45% { opacity: 0.85; }
+  50%, 95% { opacity: 0; }
+  100% { opacity: 0.85; }
+}
+@keyframes breath-out-label {
+  0%, 45% { opacity: 0; }
+  50%, 95% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+.breath-circle { animation: breath 8s ease-in-out infinite; }
+.breath-in { animation: breath-in-label 8s ease-in-out infinite; }
+.breath-out { animation: breath-out-label 8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .breath-circle { animation: none; }
+  .breath-out { display: none; }
+  .breath-in { animation: none; opacity: 0.85; }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Flashcard flip (features/flashcards/ReviewSession.tsx)                    */
+/* ------------------------------------------------------------------------- */
+.flip-card { perspective: 1600px; }
+.flip-inner { transform-style: preserve-3d; transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.flip-inner.flipped { transform: rotateY(180deg); }
+.flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back { transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) { .flip-inner { transition: none; } }

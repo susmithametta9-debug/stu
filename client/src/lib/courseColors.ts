@@ -21,3 +21,12 @@ export function courseColor(course: { id: number; color?: string | null } | unde
   if (!course) return "#9a9a92"; // nezumi (mouse grey), for "no course"
   return course.color || COURSE_PALETTE[course.id % COURSE_PALETTE.length];
 }
+
+/** The old app gave every notebook this indigo; treat it as "no color chosen". */
+const LEGACY_NOTEBOOK_COLOR = "#4F46E5";
+
+/** A notebook's color: its own choice, or a palette color picked by id. */
+export function notebookColor(notebook: { id: number; color?: string | null }): string {
+  const chosen = notebook.color && notebook.color.toUpperCase() !== LEGACY_NOTEBOOK_COLOR ? notebook.color : null;
+  return chosen || COURSE_PALETTE[(notebook.id + 2) % COURSE_PALETTE.length];
+}

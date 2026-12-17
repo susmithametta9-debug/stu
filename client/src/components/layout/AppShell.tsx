@@ -19,7 +19,8 @@ import { Moon, Search, Sun } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import CommandPalette from "./CommandPalette";
-import Enso from "./Enso";
+import Enso from "@/components/art/Enso";
+import Hanko from "@/components/art/Hanko";
 import Scenery from "./Scenery";
 
 export default function AppShell({ children }: { children: ReactNode }) {
@@ -54,7 +55,7 @@ function Sidebar({ location }: { location: string }) {
   const sections = groupBySection(ROUTES);
 
   return (
-    <aside className="sticky top-0 z-10 hidden h-screen w-60 shrink-0 flex-col border-r border-sidebar-border/60 bg-sidebar/75 backdrop-blur-md md:flex">
+    <aside className="sticky top-0 z-10 hidden h-screen w-60 shrink-0 flex-col border-r border-sidebar-border/50 bg-sidebar/70 backdrop-blur-xl md:flex">
       <div className="flex items-center gap-3 px-5 py-6">
         <Enso className="h-9 w-9" />
         <div className="leading-tight">
@@ -62,10 +63,10 @@ function Sidebar({ location }: { location: string }) {
           <p className="text-xs text-muted-foreground">{profile?.name ?? "Student"}</p>
         </div>
       </div>
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-6">
+      <nav className="flex-1 space-y-6 overflow-y-auto px-3 pb-6 pt-1">
         {sections.map(([section, routes]) => (
           <div key={section}>
-            <p className="px-2 pb-1.5 text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground/80">
+            <p className="px-2.5 pb-1.5 text-[10px] font-medium uppercase tracking-[0.24em] text-muted-foreground/70">
               {section}
             </p>
             {routes.map(route => (
@@ -74,9 +75,14 @@ function Sidebar({ location }: { location: string }) {
           </div>
         ))}
       </nav>
-      <p className="px-5 pb-5 text-[11px] leading-relaxed text-muted-foreground/80">
-        Your data stays on this computer.
-      </p>
+      <div className="flex items-center gap-3 px-5 pb-5">
+        <Hanko className="h-8 w-8 shrink-0 opacity-90" />
+        <p className="text-[11px] leading-snug text-muted-foreground/80">
+          Private and offline.
+          <br />
+          Your data stays here.
+        </p>
+      </div>
     </aside>
   );
 }
@@ -87,15 +93,23 @@ function NavLink({ route, active }: { route: AppRoute; active: boolean }) {
     <Link
       href={route.path}
       className={cn(
-        "flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors duration-300",
+        "group flex items-center gap-2.5 rounded-xl px-2.5 py-[7px] text-[13.5px] transition-all duration-300",
         active
-          ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-[inset_2px_0_0_hsl(var(--primary))]"
-          : "text-sidebar-foreground/75 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+          ? "bg-card font-medium text-foreground shadow-[0_1px_2px_hsl(var(--foreground)/0.05),0_4px_14px_-8px_hsl(var(--foreground)/0.18)] ring-1 ring-border/70"
+          : "text-sidebar-foreground/70 hover:bg-card/50 hover:text-sidebar-foreground"
       )}
     >
-      <Icon className="h-4 w-4 opacity-80" strokeWidth={1.75} />
+      <Icon className={cn("h-4 w-4", active ? "text-primary" : "opacity-70")} strokeWidth={1.75} />
       <span className="flex-1">{route.label}</span>
-      {route.shortcut && <span className="text-[10px] text-muted-foreground/70">Alt {route.shortcut}</span>}
+      {active ? (
+        <span className="h-1.5 w-1.5 rounded-full bg-shu/80" />
+      ) : (
+        route.shortcut && (
+          <span className="text-[10px] text-muted-foreground/0 transition-colors group-hover:text-muted-foreground/70">
+            Alt {route.shortcut}
+          </span>
+        )
+      )}
     </Link>
   );
 }
