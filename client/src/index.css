@@ -478,3 +478,7 @@ html[data-platform="darwin"] .titlebar-start { padding-top: 28px; height: 84px; 
 .dark h1, .dark .font-serif.text-glow { text-shadow: 0 0 28px hsl(var(--glow) / 0.28); }
 .dark [data-slot="button"].bg-primary, .dark button.bg-primary { box-shadow: 0 0 22px -4px hsl(var(--glow) / 0.7); }
 .dark .nav-item { text-shadow: 0 0 9px hsl(var(--glow) / 0.22); }
+/* The page-enter animation leaves a transform on <main>, which would trap the
+ * full-screen notes overlay inside it; drop it while notes are full screen. */
+main:has(.notes-full) { animation: none !important; transform: none !important; }
+div.z-10:has(.notes-full) { z-index: 60 !important; } /* lift above the sidebar too */

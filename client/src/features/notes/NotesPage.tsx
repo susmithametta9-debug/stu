@@ -34,11 +34,21 @@ export default function NotesPage() {
   const [filter, setFilter] = useState("");
   // Full screen: the editor takes over the whole window; Esc brings the columns back.
   const [full, setFull] = useState(false);
+  // Full screen also asks the OS for real full screen (hides the title bar and taskbar).
+  // Leaving OS full screen (Esc, F11) brings the columns back too.
   useEffect(() => {
     if (!full) return;
+    const root = document.documentElement;
+    if (!document.fullscreenElement) root.requestFullscreen?.().catch(() => {});
+    const onChange = () => !document.fullscreenElement && setFull(false);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFull(false);
+    document.addEventListener("fullscreenchange", onChange);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      window.removeEventListener("keydown", onKey);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    };
   }, [full]);
 
   // Opening a note by URL also selects its notebook.
@@ -161,7 +171,7 @@ export default function NotesPage() {
         className={cn(
           "surface relative grid overflow-hidden",
           full
-            ? "fixed inset-0 z-50 h-auto grid-cols-1 rounded-none bg-background [&>*:not(:last-child)]:hidden"
+            ? "notes-full fixed inset-0 z-50 h-auto grid-cols-1 rounded-none border-0 bg-background pt-6 [&>*:last-child]:mx-auto [&>*:last-child]:w-full [&>*:last-child]:max-w-[880px] [&>*:not(:last-child)]:hidden"
             : "h-[calc(100vh-15.5rem)] min-h-[520px] grid-cols-[210px_280px_1fr]"
         )}
       >
