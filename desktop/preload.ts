@@ -19,4 +19,7 @@ contextBridge.exposeInMainWorld("studentHubDesktop", {
   platform: process.platform,
   restart: () => ipcRenderer.invoke("student-hub:restart"),
   setTheme: (theme: "light" | "dark") => ipcRenderer.send("student-hub:theme", theme),
+  onQuickAdd: (callback: () => void) => {
+    ipcRenderer.on("student-hub:quick-add", () => callback());
+  },
 });

@@ -34,8 +34,9 @@ export function collectDueItems(data: {
       courseId: t.courseId,
       done: t.isCompleted === 1,
     })),
-    ...data.events.map(e => ({
-      kind: "exam" as const,
+    // Plain events ("No class", holidays) live on the calendar only; they aren't due.
+    ...data.events.filter(e => e.eventType !== "event").map(e => ({
+      kind: e.eventType === "quiz" ? ("quiz" as const) : ("exam" as const),
       id: e.id,
       title: e.title,
       dueDate: e.startDate,

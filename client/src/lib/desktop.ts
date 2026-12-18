@@ -12,6 +12,8 @@ interface DesktopBridge {
   restart: () => Promise<void>;
   /** Recolor the window's title bar buttons to match the theme. */
   setTheme?: (theme: "light" | "dark") => void;
+  /** Called when the global quick-add shortcut is pressed (even from another app). */
+  onQuickAdd?: (callback: () => void) => void;
 }
 
 declare global {

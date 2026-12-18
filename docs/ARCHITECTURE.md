@@ -35,6 +35,8 @@ student-hub/
 │       └── features/           ONE FOLDER PER PAGE
 │           ├── today/          TodayPage + TodayHero, TodayStats, WeekAhead,
 │           │                   ExamCountdown, WorkloadStrip, quietThoughts
+│           ├── capture/        QuickAdd, SyllabusImport, saveItem (not a page:
+│           │                   opened from anywhere via openCapture.ts)
 │           ├── assignments/    AssignmentsPage, AddAssignmentDialog
 │           ├── calendar/       CalendarPage
 │           ├── todos/          TodosPage

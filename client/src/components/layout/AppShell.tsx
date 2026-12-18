@@ -14,10 +14,13 @@ import { ROUTES, type AppRoute } from "@/app/routes";
 import { Kbd } from "@/components/ui/kbd";
 import { useProfile } from "@/lib/queries";
 import { cn } from "@/lib/utils";
-import { Moon, Search, Sun } from "lucide-react";
+import { Moon, Plus, Search, Sun } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import CommandPalette from "./CommandPalette";
+import QuickAdd from "@/features/capture/QuickAdd";
+import SyllabusImport from "@/features/capture/SyllabusImport";
+import { openQuickAdd, QUICK_ADD_EVENT, SYLLABUS_EVENT } from "@/features/capture/openCapture";
 import Enso from "@/components/art/Enso";
 import Hanko from "@/components/art/Hanko";
 import Scenery from "./Scenery";
@@ -25,8 +28,20 @@ import Scenery from "./Scenery";
 export default function AppShell({ children }: { children: ReactNode }) {
   const [location, navigate] = useLocation();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [syllabusOpen, setSyllabusOpen] = useState(false);
 
   useGlobalShortcuts({ onSearch: () => setSearchOpen(true), navigate });
+  useEffect(() => {
+    const quick = () => setQuickAddOpen(true);
+    const syllabus = () => setSyllabusOpen(true);
+    window.addEventListener(QUICK_ADD_EVENT, quick);
+    window.addEventListener(SYLLABUS_EVENT, syllabus);
+    return () => {
+      window.removeEventListener(QUICK_ADD_EVENT, quick);
+      window.removeEventListener(SYLLABUS_EVENT, syllabus);
+    };
+  }, []);
 
   return (
     <div className="relative flex min-h-screen">
@@ -41,6 +56,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
       <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} />
+      <QuickAdd open={quickAddOpen} onOpenChange={setQuickAddOpen} />
+      <SyllabusImport open={syllabusOpen} onOpenChange={setSyllabusOpen} />
     </div>
   );
 }
@@ -137,6 +154,14 @@ function TopBar({ onSearch }: { onSearch: () => void }) {
       </button>
       <div className="flex-1" />
       <button
+        onClick={openQuickAdd}
+        title="Quick add (Ctrl+Shift+Space)"
+        className="glow-soft flex h-9 items-center gap-1.5 rounded-full bg-primary px-3.5 text-[13px] font-medium text-primary-foreground transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
+      >
+        <Plus className="h-4 w-4" strokeWidth={2.2} />
+        <span className="hidden sm:inline">Quick add</span>
+      </button>
+      <button
         onClick={toggleTheme}
         aria-label={theme === "dark" ? "Switch to day mode" : "Switch to night mode"}
         title={theme === "dark" ? "Day mode" : "Night mode"}
@@ -184,6 +209,11 @@ function groupBySection(routes: AppRoute[]) {
 function useGlobalShortcuts({ onSearch, navigate }: { onSearch: () => void; navigate: (to: string) => void }) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === "Space") {
+        event.preventDefault();
+        openQuickAdd();
+        return;
+      }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         onSearch();

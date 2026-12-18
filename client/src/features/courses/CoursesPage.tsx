@@ -17,10 +17,11 @@ import { api } from "@/lib/api";
 import { COURSE_PALETTE, courseColor } from "@/lib/courseColors";
 import { keys, refresh, useAssignments, useCourses, useFiles, useQuizzes } from "@/lib/queries";
 import type { Course } from "@shared/models";
-import { BookOpen, ChevronDown, Pencil, Plus, Trash2 } from "lucide-react";
+import { BookOpen, ChevronDown, FileText, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import ImportCanvasCard from "./ImportCanvasCard";
+import { openSyllabusImport } from "@/features/capture/openCapture";
 
 export default function CoursesPage() {
   const { data: courses = [] } = useCourses();
@@ -32,15 +33,20 @@ export default function CoursesPage() {
         title="Courses"
         description="Your classes this semester."
         actions={
-          <Button onClick={() => setEditing("new")}>
-            <Plus className="h-4 w-4" /> New course
-          </Button>
+          <>
+            <Button variant="outline" onClick={openSyllabusImport}>
+              <FileText className="h-4 w-4" /> Import syllabus
+            </Button>
+            <Button onClick={() => setEditing("new")}>
+              <Plus className="h-4 w-4" /> New course
+            </Button>
+          </>
         }
       />
       <ImportCanvasCard />
       {courses.length === 0 ? (
         <EmptyState icon={BookOpen} title="No courses yet">
-          Import a Canvas export above, or create a course by hand.
+          Create a course by hand, or import a Canvas export above. Then use “Import syllabus” to add every deadline at once.
         </EmptyState>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">

@@ -19,9 +19,10 @@ import { api } from "@/lib/api";
 import { daysUntil, formatDue, relativeDays } from "@/lib/dates";
 import { keys, refresh, useAssignments, useQuizzes } from "@/lib/queries";
 import { cn } from "@/lib/utils";
-import { ClipboardList, Plus, Trash2 } from "lucide-react";
+import { ClipboardList, FileText, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import AddAssignmentDialog from "./AddAssignmentDialog";
+import { openSyllabusImport } from "@/features/capture/openCapture";
 
 interface Row {
   kind: "assignments" | "quizzes";
@@ -81,9 +82,14 @@ export default function AssignmentsPage() {
         title="Assignments"
         description="Homework, projects and quizzes from all your courses."
         actions={
-          <Button onClick={() => setAdding(true)}>
-            <Plus className="h-4 w-4" /> Add
-          </Button>
+          <>
+            <Button variant="outline" onClick={openSyllabusImport}>
+              <FileText className="h-4 w-4" /> Import syllabus
+            </Button>
+            <Button onClick={() => setAdding(true)}>
+              <Plus className="h-4 w-4" /> Add
+            </Button>
+          </>
         }
       />
       <div className="flex flex-wrap items-center gap-4">

@@ -16,7 +16,7 @@
  * to other websites open in the normal browser, and the window can't be
  * navigated away from the app.
  */
-import { app, BrowserWindow, dialog, ipcMain, nativeTheme, shell } from "electron";
+import { app, BrowserWindow, dialog, globalShortcut, ipcMain, nativeTheme, shell } from "electron";
 import path from "node:path";
 import { buildMenu } from "./menu";
 import { ServerProcess } from "./serverProcess";
@@ -68,6 +68,7 @@ async function launch() {
   buildMenu(PATHS);
   ipcMain.handle("student-hub:restart", restartServer);
   ipcMain.on("student-hub:theme", (_event, theme: unknown) => applyTheme(theme === "dark"));
+  registerQuickAddShortcut();
 
   server.onUnexpectedExit = code => {
     dialog.showErrorBox(
@@ -171,6 +172,22 @@ async function restartServer() {
 
 // 4. Quit cleanly ------------------------------------------------------------
 let quitting = false;
+// Quick add from anywhere: Ctrl+Shift+Space (Cmd on macOS) brings the window
+// forward with the quick-add box open, even when another app has focus.
+const QUICK_ADD_SHORTCUT = "CommandOrControl+Shift+Space";
+function registerQuickAddShortcut() {
+  const ok = globalShortcut.register(QUICK_ADD_SHORTCUT, () => {
+    if (!mainWindow) return;
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
+    mainWindow.focus();
+    mainWindow.webContents.send("student-hub:quick-add");
+  });
+  // Another app may own the shortcut already; the in-app shortcut still works.
+  if (!ok) console.warn(`Could not register ${QUICK_ADD_SHORTCUT}`);
+}
+app.on("will-quit", () => globalShortcut.unregisterAll());
+
 app.on("before-quit", event => {
   if (quitting) return;
   event.preventDefault();

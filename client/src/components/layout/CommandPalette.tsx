@@ -25,8 +25,9 @@ import {
   useQuizzes,
   useTodos,
 } from "@/lib/queries";
-import { BookOpen, CheckSquare, ClipboardList, File, Layers, NotebookPen } from "lucide-react";
+import { BookOpen, CheckSquare, ClipboardList, File, FileText, Layers, NotebookPen, Plus } from "lucide-react";
 import { useLocation } from "wouter";
+import { openQuickAdd, openSyllabusImport } from "@/features/capture/openCapture";
 
 export default function CommandPalette({
   open,
@@ -54,6 +55,15 @@ export default function CommandPalette({
       <CommandInput placeholder="Type to search pages, courses, assignments, notes..." />
       <CommandList>
         <CommandEmpty>Nothing found.</CommandEmpty>
+
+        <CommandGroup heading="Add">
+          <CommandItem value="add quick add new task assignment exam" onSelect={() => { onOpenChange(false); openQuickAdd(); }}>
+            <Plus /> Quick add…
+          </CommandItem>
+          <CommandItem value="add import syllabus dates schedule" onSelect={() => { onOpenChange(false); openSyllabusImport(); }}>
+            <FileText /> Import a syllabus…
+          </CommandItem>
+        </CommandGroup>
 
         <CommandGroup heading="Pages">
           {ROUTES.map(route => (
