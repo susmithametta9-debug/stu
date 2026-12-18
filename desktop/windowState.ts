@@ -24,7 +24,7 @@ export function loadWindowState(file: string): { bounds: Partial<Rectangle>; max
       maximized: saved.maximized,
     };
   } catch {
-    return { bounds: DEFAULT_BOUNDS, maximized: false };
+    return { bounds: DEFAULT_BOUNDS, maximized: true };
   }
 }
 

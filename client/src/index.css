@@ -482,3 +482,8 @@ html[data-platform="darwin"] .titlebar-start { padding-top: 28px; height: 84px; 
  * full-screen notes overlay inside it; drop it while notes are full screen. */
 main:has(.notes-full) { animation: none !important; transform: none !important; }
 div.z-10:has(.notes-full) { z-index: 60 !important; } /* lift above the sidebar too */
+/* Notes use the whole screen width: the page breaks out of the reading column,
+ * and the writing area grows with the window instead of a narrow strip. */
+main:has(.notes-page) { max-width: none; }
+.notes-page .prose-note { max-width: min(100%, 1100px); }
+.notes-full .prose-note { max-width: none; padding-inline: 1.75rem; }

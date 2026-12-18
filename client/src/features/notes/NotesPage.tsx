@@ -169,9 +169,9 @@ export default function NotesPage() {
       {header}
       <div
         className={cn(
-          "surface relative grid overflow-hidden",
+          "notes-page surface relative grid overflow-hidden",
           full
-            ? "notes-full fixed inset-0 z-50 h-auto grid-cols-1 rounded-none border-0 bg-background pt-6 [&>*:last-child]:mx-auto [&>*:last-child]:w-full [&>*:last-child]:max-w-[880px] [&>*:not(:last-child)]:hidden"
+            ? "notes-full fixed inset-0 z-50 h-auto grid-cols-1 rounded-none border-0 bg-background pt-6 [&>*:not(:last-child)]:hidden"
             : "h-[calc(100vh-15.5rem)] min-h-[520px] grid-cols-[210px_280px_1fr]"
         )}
       >
